@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getAthlete, requireAthlete, sendVerificationEmail, athleteLogout } from "@/lib/athlete-auth";
+import { getAthlete, sendVerificationEmail, athleteLogout } from "@/lib/athlete-auth";
 import { verifyPassword } from "@/lib/password";
 import { POLICY_VERSION } from "@/lib/legal";
 import {
@@ -17,7 +17,7 @@ import {
 } from "@/lib/athletes";
 import { isUuid } from "@/lib/data";
 import { sql } from "@/lib/db";
-import { appUrl, emailLayout, escapeHtml, sendEmail } from "@/lib/email";
+import { appUrl, emailLayout, escapeHtml, isEmailEnabled, sendEmail } from "@/lib/email";
 import {
   activeRegistrationConflict,
   findAthleteByEmailOrDocument,
@@ -30,18 +30,32 @@ import {
 import { MAX_PDF_BYTES, deletePrivateFile, isPdf, savePrivateFile } from "@/lib/storage";
 import { tooBigMessage } from "@/lib/upload-limits";
 
-// TODA acción de este archivo exige sesión de atleta (requireAthlete) y solo actúa sobre el atleta de la
-// sesión o sobre inscripciones donde él participa. cuenta/actions.test.ts lo verifica.
+// TODA acción de este archivo exige sesión de atleta (sessionAthlete lanza sin sesión) y solo actúa sobre
+// el atleta de la sesión o sobre inscripciones donde él participa. cuenta/actions.test.ts lo verifica.
 
 type Result = { ok: true; message?: string } | { ok: false; error: string };
 const fail = (error: string): Result => ({ ok: false, error });
+
+/** Atleta de la sesión. Sin sesión LANZA (nadie llega aquí sin cuenta). */
+async function sessionAthlete(): Promise<Athlete> {
+  const me = await getAthlete();
+  if (!me) throw new Error("Inicia sesión con tu cuenta de atleta");
+  return me;
+}
+
+// Correo sin confirmar: se DEVUELVE un mensaje (no se lanza), para que el atleta lo vea en el formulario
+// en vez de la pantalla de error de la aplicación.
+const VERIFY_FIRST =
+  "Primero confirma tu correo: abre el enlace que te enviamos (revisa también «correo no deseado») o pide uno nuevo con el botón de arriba.";
+const unverified = (me: Athlete) => isEmailEnabled() && !me.email_verified_at;
 const text = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const optional = (fd: FormData, k: string) => text(fd, k) || null;
 
 // ───────── Perfil ─────────
 
 export async function updateProfile(_: Result | null, fd: FormData): Promise<Result> {
-  const me = await requireAthlete();
+  // Completar el perfil no exige el correo confirmado (inscribirse sí).
+  const me = await sessionAthlete();
   const documentType = text(fd, "document_type");
   if (!(documentType in DOCUMENT_TYPES)) return fail("Tipo de documento inválido");
   const birthdate = optional(fd, "birthdate");
@@ -111,7 +125,8 @@ const privacyMissing = (a: Athlete) =>
   a.privacy_version === POLICY_VERSION ? null : "Primero acepta la Política de privacidad (aviso arriba de la página)";
 
 export async function createRegistration(_: Result | null, fd: FormData): Promise<Result> {
-  const me = await requireAthlete();
+  const me = await sessionAthlete();
+  if (unverified(me)) return fail(VERIFY_FIRST);
   const noPrivacy = privacyMissing(me);
   if (noPrivacy) return fail(noPrivacy);
   const categoryId = text(fd, "category_id");
@@ -174,7 +189,8 @@ export type PartnerLookup =
  * juntos la categoría. Solo devuelve nombre + inicial del apellido y club (no expone otros datos).
  */
 export async function lookupPartner(categoryId: string, query: string): Promise<PartnerLookup> {
-  const me = await requireAthlete();
+  const me = await sessionAthlete();
+  if (unverified(me)) return { ok: false, error: VERIFY_FIRST };
   if (!isUuid(categoryId)) return { ok: false, error: "Elige primero la categoría" };
   const q = String(query ?? "").trim();
   if (q.length < 5) return { ok: false, error: "Escribe el correo o número de documento completo" };
@@ -207,7 +223,8 @@ async function myRegistration(registrationId: string, me: Athlete) {
 }
 
 export async function respondInvitation(registrationId: string, accept: boolean): Promise<Result> {
-  const me = await requireAthlete();
+  const me = await sessionAthlete();
+  if (unverified(me)) return fail(VERIFY_FIRST);
   const reg = await myRegistration(registrationId, me);
   if (!reg || reg.athlete2.id !== me.id) return fail("Invitación no encontrada");
   if (reg.status !== "pending_partner") return fail("Esta invitación ya fue respondida");
@@ -249,7 +266,8 @@ export async function respondInvitation(registrationId: string, accept: boolean)
 }
 
 export async function withdrawRegistration(registrationId: string): Promise<Result> {
-  const me = await requireAthlete();
+  const me = await sessionAthlete();
+  if (unverified(me)) return fail(VERIFY_FIRST);
   const reg = await myRegistration(registrationId, me);
   if (!reg) return fail("Inscripción no encontrada");
   const [updated] = await sql<{ id: string }[]>`
@@ -265,7 +283,8 @@ export async function withdrawRegistration(registrationId: string): Promise<Resu
 // ───────── Declaración jurada (menores) ─────────
 
 export async function uploadDeclaration(registrationId: string, fd: FormData): Promise<Result> {
-  const me = await requireAthlete();
+  const me = await sessionAthlete();
+  if (unverified(me)) return fail(VERIFY_FIRST);
   const reg = await myRegistration(registrationId, me);
   if (!reg) return fail("Inscripción no encontrada");
   if (!isMinor(me, reg.category.start_date)) return fail("La declaración jurada solo se pide a menores de edad");
@@ -297,7 +316,8 @@ const VOUCHER_EXT: Record<string, string> = { "application/pdf": "pdf", "image/j
 
 /** Sube (o reemplaza) el comprobante de pago. Cualquiera de los dos atletas puede hacerlo. */
 export async function uploadPaymentVoucher(registrationId: string, fd: FormData): Promise<Result> {
-  const me = await requireAthlete();
+  const me = await sessionAthlete();
+  if (unverified(me)) return fail(VERIFY_FIRST);
   const reg = await myRegistration(registrationId, me);
   if (!reg) return fail("Inscripción no encontrada");
   if (!["pending_partner", "pending_review", "accepted"].includes(reg.status)) return fail("Esta inscripción ya no admite cambios");
@@ -329,8 +349,7 @@ export async function uploadPaymentVoucher(registrationId: string, fd: FormData)
 
 /** Acepta la versión vigente de la Política de privacidad (cuentas creadas antes de que existiera). */
 export async function acceptPrivacy(): Promise<Result> {
-  const me = await getAthlete();
-  if (!me) throw new Error("Inicia sesión con tu cuenta de atleta");
+  const me = await sessionAthlete();
   await sql`update athletes set privacy_accepted_at = now(), privacy_version = ${POLICY_VERSION} where id = ${me.id}`;
   revalidatePath("/cuenta", "layout");
   return { ok: true, message: "Gracias. Política aceptada." };
@@ -342,8 +361,7 @@ export async function acceptPrivacy(): Promise<Result> {
  * cuenta (y sus puntos individuales de ranking) desaparece. No se puede con inscripciones en curso.
  */
 export async function deleteAccount(_: Result | null, fd: FormData): Promise<Result> {
-  const me = await getAthlete();
-  if (!me) throw new Error("Inicia sesión con tu cuenta de atleta");
+  const me = await sessionAthlete();
   const [row] = await sql<{ password_hash: string }[]>`select password_hash from athletes where id = ${me.id}`;
   if (!row || !(await verifyPassword(String(fd.get("password") ?? ""), row.password_hash))) {
     return fail("La contraseña no es correcta");

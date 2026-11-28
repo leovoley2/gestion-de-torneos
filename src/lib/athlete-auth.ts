@@ -6,7 +6,7 @@ import { sql } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { ATHLETE_COOKIE, ATHLETE_SESSION_DAYS, readSession, signSession } from "@/lib/session";
 import { DUMMY_HASH, clearFailures, clientIp, isLocked, recordFailure, setSessionCookie, type LoginResult } from "@/lib/auth";
-import { appUrl, emailLayout, escapeHtml, isEmailEnabled, sendEmail } from "@/lib/email";
+import { appUrl, emailLayout, escapeHtml, sendEmail } from "@/lib/email";
 import type { Athlete } from "@/lib/athletes";
 
 export const MIN_PASSWORD = 8;
@@ -23,17 +23,6 @@ export async function getAthlete(): Promise<Athlete | null> {
   if (!id) return null;
   const [athlete] = await sql<Athlete[]>`select * from athletes where id = ${id}`;
   return athlete ?? null;
-}
-
-/**
- * Exige sesión de atleta. Si el envío de correos está activo, también exige el correo verificado
- * (sin proveedor de correo no hay forma de verificar, así que no se exige).
- */
-export async function requireAthlete(): Promise<Athlete> {
-  const athlete = await getAthlete();
-  if (!athlete) throw new Error("Inicia sesión con tu cuenta de atleta");
-  if (isEmailEnabled() && !athlete.email_verified_at) throw new Error("Primero verifica tu correo");
-  return athlete;
 }
 
 // ───────── Enlaces de un solo uso ─────────
