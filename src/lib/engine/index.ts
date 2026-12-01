@@ -4,7 +4,7 @@ export { generateFormat } from "./generate";
 export { resolveTournament, type TournamentState } from "./resolve";
 export { checkMatch, validateSet } from "./score";
 export { computeStandings } from "./standings";
-export { TEMPLATES, qualifiers, type TemplateOptions, type TemplateInfo } from "./templates";
+export { TEMPLATES, guaranteedMatches, qualifiers, type TemplateGuide, type TemplateOptions, type TemplateInfo } from "./templates";
 export { bracketSeedOrder, distributeIntoGroups, groupName } from "./seeding";
 export { validateFormat } from "./validate";
 export { finalStandings, tieSizes, type FinalPosition } from "./final-standings";

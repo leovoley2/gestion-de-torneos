@@ -37,7 +37,7 @@ vi.mock("@/lib/db", () => {
   return { sql };
 });
 
-const modules = [await import("./actions"), await import("./registration-actions"), await import("./team-actions"), await import("./ranking-actions")];
+const modules = [await import("./actions"), await import("./registration-actions"), await import("./team-actions"), await import("./ranking-actions"), await import("./format-preset-actions")];
 const actions = modules.flatMap((m) => Object.entries(m).filter(([, v]) => typeof v === "function")) as [
   string,
   (...a: unknown[]) => Promise<unknown>,

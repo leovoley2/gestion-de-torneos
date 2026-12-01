@@ -13,6 +13,7 @@ import { ResultsEditor } from "./ResultsEditor";
 import { RegistrationsSection } from "./Registrations";
 import { RankingPanel } from "./RankingPanel";
 import { teamRankingPoints } from "@/lib/ranking";
+import { listFormatPresets } from "@/lib/format-presets";
 
 export default async function AdminCategory({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -27,6 +28,8 @@ export default async function AdminCategory({ params }: { params: Promise<{ id: 
   // Puntos de ranking de cada dupla (suma de sus dos jugadores) para mostrar y ordenar la siembra.
   const points = category.ranking_id ? await teamRankingPoints(category.ranking_id, teams) : undefined;
   const hasFormat = Boolean(category.format && category.generated && state);
+  const presets = canEdit ? await listFormatPresets() : [];
+  const canManagePresets = can(admin.grants, "tournament.create");
 
   const teamNames = Object.fromEntries(teamRefs.map((t) => [t.id, t.name]));
   const teamName = (tid: string | null) => (tid ? (teamNames[tid] ?? "—") : "—");
@@ -119,7 +122,14 @@ export default async function AdminCategory({ params }: { params: Promise<{ id: 
                   <span className="text-navy-400 transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
                 </summary>
                 <div className="border-t border-navy-50 p-5 pt-4">
-                  <FormatBuilder categoryId={category.id} teams={teamRefs} existing={category.format} results={results} />
+                  <FormatBuilder
+                    categoryId={category.id}
+                    teams={teamRefs}
+                    existing={category.format}
+                    results={results}
+                    presets={presets}
+                    canManagePresets={canManagePresets}
+                  />
                 </div>
               </details>
             )}
@@ -166,7 +176,7 @@ export default async function AdminCategory({ params }: { params: Promise<{ id: 
           <RankingPanel view={view} canEdit={canEdit} />
           {canEdit &&
             (teams.length >= 2 ? (
-              <FormatBuilder categoryId={category.id} teams={teamRefs} />
+              <FormatBuilder categoryId={category.id} teams={teamRefs} presets={presets} canManagePresets={canManagePresets} />
             ) : (
               <p className="card text-sm text-navy-400">Agrega al menos 2 duplas para configurar el formato.</p>
             ))}
