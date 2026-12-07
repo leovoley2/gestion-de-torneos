@@ -5,6 +5,7 @@ import type { ResolvedMatch } from "@/lib/engine";
 import { MatchCard, StageView, makeDescribe, type Helpers } from "@/components/StageView";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { Tabs } from "@/components/Tabs";
+import { TeamFilter } from "@/components/TeamFilter";
 import { teamRankingPoints } from "@/lib/ranking";
 import { SiteFooter, SiteHeader } from "@/components/Brand";
 
@@ -22,6 +23,8 @@ export async function generateStaticParams() {
 const dayKey = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Lima" });
 const dayLabel = (iso: string) =>
   new Date(iso).toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Lima" });
+const timeLabel = (iso: string) =>
+  new Date(iso).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Lima" });
 
 export default async function PublicCategory({ params }: { params: Promise<{ id: string; catId: string }> }) {
   const { id, catId } = await params;
@@ -50,14 +53,28 @@ export default async function PublicCategory({ params }: { params: Promise<{ id:
       if (Boolean(ta) !== Boolean(tb)) return ta ? -1 : 1;
       return a.number - b.number;
     });
-  const days: { key: string; label: string; matches: ResolvedMatch[] }[] = [];
+  // Fixture: día → bloque horario → partidos de ese bloque ordenados por cancha.
+  const courtOf = (m: ResolvedMatch) => schedule[m.key]?.court?.trim() ?? "";
+  const byCourt = (a: ResolvedMatch, b: ResolvedMatch) => {
+    const ca = courtOf(a);
+    const cb = courtOf(b);
+    if (!ca !== !cb) return ca ? -1 : 1; // sin cancha al final
+    return ca.localeCompare(cb, "es", { numeric: true, sensitivity: "base" }) || a.number - b.number;
+  };
+  type Slot = { key: string; time: string | null; matches: ResolvedMatch[] };
+  const days: { key: string; label: string; slots: Slot[] }[] = [];
   for (const m of matches) {
     const at = schedule[m.key]?.scheduled_at;
     const key = at ? dayKey(at) : "sin-horario";
     let day = days.find((d) => d.key === key);
-    if (!day) days.push((day = { key, label: at ? dayLabel(at) : "Por programar", matches: [] }));
-    day.matches.push(m);
+    if (!day) days.push((day = { key, label: at ? dayLabel(at) : "Por programar", slots: [] }));
+    const time = at ? timeLabel(at) : null;
+    const slotKey = time ?? "sin-hora";
+    let slot = day.slots.find((s) => s.key === slotKey);
+    if (!slot) day.slots.push((slot = { key: slotKey, time, matches: [] }));
+    slot.matches.push(m);
   }
+  for (const d of days) for (const s of d.slots) s.matches.sort(byCourt);
 
   const played = state?.matches.filter((m) => m.status === "finished").length ?? 0;
   const total = state?.matches.filter((m) => m.status !== "cancelled").length ?? 0;
@@ -126,20 +143,40 @@ export default async function PublicCategory({ params }: { params: Promise<{ id:
                 !state || !helpers ? (
                   <p className="card text-center text-navy-400">La programación se publicará pronto.</p>
                 ) : (
-                  <div className="space-y-8">
-                    {days.map((d) => (
-                      <section key={d.key}>
-                        <h2 className="mb-3 text-sm font-semibold text-navy-700 first-letter:uppercase">{d.label}</h2>
-                        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                          {d.matches.map((m, i) => (
-                            <li key={m.key} className="rise" style={{ "--i": Math.min(i, 8) } as React.CSSProperties}>
-                              <MatchCard m={m} helpers={helpers} />
-                            </li>
-                          ))}
-                        </ul>
-                      </section>
-                    ))}
-                  </div>
+                  <>
+                    <TeamFilter teams={teamRefs.map((t) => ({ id: t.id, name: t.name }))} targetId="fixture" />
+                    <div id="fixture" className="space-y-10">
+                      {days.map((d) => (
+                        <section key={d.key} data-day aria-labelledby={`dia-${d.key}`}>
+                          <h2
+                            id={`dia-${d.key}`}
+                            className="mb-4 border-b border-navy-100 pb-2 text-lg font-bold tracking-tight text-navy-900 first-letter:uppercase"
+                          >
+                            {d.label}
+                          </h2>
+                          <ol className="space-y-5">
+                            {d.slots.map((s) => (
+                              <li key={s.key} data-slot className="grid gap-2 sm:grid-cols-[5.5rem_1fr] sm:gap-4">
+                                <div className="flex items-baseline gap-2 sm:block sm:pt-2">
+                                  <span className="text-2xl font-bold text-navy-900 tabular-nums">
+                                    {s.time ?? "—"}
+                                  </span>
+                                  {!s.time && <span className="text-xs text-navy-400 sm:block">Hora por definir</span>}
+                                </div>
+                                <ul className="grid gap-3 border-l-2 border-sky-200 pl-3 sm:pl-4 lg:grid-cols-2 xl:grid-cols-3">
+                                  {s.matches.map((m) => (
+                                    <li key={m.key} data-teams={[m.teamA, m.teamB].filter(Boolean).join(" ")}>
+                                      <MatchCard m={m} helpers={helpers} variant="schedule" />
+                                    </li>
+                                  ))}
+                                </ul>
+                              </li>
+                            ))}
+                          </ol>
+                        </section>
+                      ))}
+                    </div>
+                  </>
                 ),
             },
             {

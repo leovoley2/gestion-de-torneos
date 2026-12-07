@@ -265,17 +265,36 @@ export function MatchRow({ m, helpers }: { m: ResolvedMatch; helpers: Helpers })
   );
 }
 
-/** Tarjeta de partido (llaves y lista de partidos). */
-export function MatchCard({ m, helpers }: { m: ResolvedMatch; helpers: Helpers }) {
+/**
+ * Tarjeta de partido (llaves y lista de partidos). En la variante "schedule" la hora ya la
+ * muestra el bloque horario que la contiene: la tarjeta destaca la cancha y no repite la hora.
+ */
+export function MatchCard({
+  m,
+  helpers,
+  variant = "default",
+}: {
+  m: ResolvedMatch;
+  helpers: Helpers;
+  variant?: "default" | "schedule";
+}) {
   const info = helpers.info?.(m.key);
   const time = formatTime(info?.scheduledAt);
+  const schedule = variant === "schedule";
   return (
     <article
       className={`rounded-xl border bg-white text-sm shadow-[0_1px_2px_rgb(12_31_63/0.05)] ${m.status === "ready" ? "border-sky-200" : "border-navy-100/70"}`}
     >
       <header className="flex items-center justify-between gap-2 border-b border-navy-50 px-3.5 py-2 text-[11px] text-navy-400">
-        <span className="truncate">
-          <span className="font-semibold text-navy-600">P{m.number}</span> · {m.label}
+        <span className="flex min-w-0 items-center gap-2">
+          {schedule && (
+            <span className="flex shrink-0 items-center gap-1 rounded-md bg-sky-50 px-1.5 py-0.5 font-semibold text-navy-800 ring-1 ring-sky-100 ring-inset">
+              <CourtIcon /> {info?.court || "Cancha por definir"}
+            </span>
+          )}
+          <span className="truncate">
+            <span className="font-semibold text-navy-600">P{m.number}</span> · {m.label}
+          </span>
         </span>
         <StatusPill status={m.status} />
       </header>
@@ -283,7 +302,7 @@ export function MatchCard({ m, helpers }: { m: ResolvedMatch; helpers: Helpers }
         <Side m={m} id={m.teamA} src={m.a} side="a" helpers={helpers} />
         <Side m={m} id={m.teamB} src={m.b} side="b" helpers={helpers} />
       </div>
-      {(time || info?.court) && (
+      {!schedule && (time || info?.court) && (
         <footer className="flex items-center gap-3 border-t border-navy-50 px-3.5 py-2 text-[11px] font-medium text-navy-500">
           {time && (
             <span className="flex items-center gap-1">
