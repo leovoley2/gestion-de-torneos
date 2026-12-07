@@ -7,7 +7,11 @@ import { requirePermission } from "@/lib/auth";
 import { isUuid } from "@/lib/data";
 import { sql } from "@/lib/db";
 import { appUrl, emailLayout, escapeHtml, sendEmail } from "@/lib/email";
-import { activeRegistrationConflict, getRegCategory, getRegistration, missingDeclarations, rulesOf } from "@/lib/registrations";
+import { activeRegistrationConflict, getRegCategory, getRegistration, missingDeclarations, rulesOf, voucherType } from "@/lib/registrations";
+import { parseCardForm } from "@/lib/athlete-card";
+import { canEditCards } from "@/lib/permissions";
+import { deletePrivateFile, savePrivateFile } from "@/lib/storage";
+import { MAX_UPLOAD_BYTES, tooBigMessage } from "@/lib/upload-limits";
 
 // Inscripciones y atletas desde el panel. TODA acción empieza con requirePermission()
 // (admin/actions.test.ts recorre también este archivo).
@@ -230,4 +234,72 @@ export async function setRegistrationPaid(registrationId: string, paid: boolean)
   refreshCategory(reg.category.id);
   revalidatePath(`/cuenta/inscripciones/${reg.id}`);
   return { ok: true, message: paid ? "Pago confirmado" : "Se quitó la marca de pagado" };
+}
+
+// ───────── Ficha pública del atleta (foto y datos deportivos) ─────────
+
+const PHOTO_EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+/**
+ * La ficha pública (foto, autorización de menores) la editan solo quienes atienden atletas con un
+ * rol de toda la organización, no los roles de un solo torneo: afecta a todas las páginas del atleta.
+ */
+async function requireCardEditor() {
+  const admin = await requirePermission("athletes.support");
+  if (!canEditCards(admin.grants)) throw new Error("No tienes permiso para esta acción");
+  return admin;
+}
+
+/**
+ * Guarda la ficha pública: nombre deportivo, altura, peso, autorización del apoderado (menores) y,
+ * si viene, una foto nueva. La foto se valida por su contenido (JPG, PNG o WEBP), no por la extensión.
+ */
+export async function updateAthleteCard(athleteId: string, fd: FormData): Promise<Result> {
+  await requireCardEditor();
+  assertId(athleteId);
+  const parsed = parseCardForm(fd);
+  if (!parsed.ok) return fail(parsed.error);
+  const [a] = await sql<{ photo_key: string | null; media_consent_at: Date | null }[]>`
+    select photo_key, media_consent_at from athletes where id = ${athleteId}`;
+  if (!a) return fail("Atleta no encontrado");
+
+  let photo: { key: string; type: string } | null = null;
+  const file = fd.get("photo");
+  if (file instanceof File && file.size > 0) {
+    if (file.size > MAX_UPLOAD_BYTES) return fail(tooBigMessage(file.size));
+    const data = Buffer.from(await file.arrayBuffer());
+    const type = voucherType(data);
+    if (!type || !PHOTO_EXT[type]) return fail("La foto debe ser JPG, PNG o WEBP");
+    photo = { key: await savePrivateFile(`fotos/${athleteId}.${PHOTO_EXT[type]}`, data, type), type };
+  }
+
+  const consent = fd.get("media_consent") === "on";
+  await sql`
+    update athletes set
+      sport_name = ${parsed.sportName}, height_cm = ${parsed.heightCm}, weight_kg = ${parsed.weightKg},
+      media_consent_at = ${consent ? (a.media_consent_at ?? new Date()) : null},
+      photo_key = ${photo ? photo.key : a.photo_key},
+      photo_type = case when ${Boolean(photo)} then ${photo?.type ?? null} else photo_type end,
+      photo_updated_at = case when ${Boolean(photo)} then now() else photo_updated_at end,
+      updated_at = now()
+    where id = ${athleteId}`;
+  if (photo && a.photo_key && a.photo_key !== photo.key) await deletePrivateFile(a.photo_key);
+  revalidatePath("/admin/atletas");
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Ficha guardada" };
+}
+
+/** Quita la foto del atleta (deja de verse en todas las páginas). */
+export async function removeAthletePhoto(athleteId: string): Promise<Result> {
+  await requireCardEditor();
+  assertId(athleteId);
+  const [a] = await sql<{ photo_key: string | null }[]>`
+    update athletes x set photo_key = null, photo_type = null, photo_updated_at = now(), updated_at = now()
+    from (select id, photo_key from athletes where id = ${athleteId}) old
+    where x.id = old.id returning old.photo_key`;
+  if (!a) return fail("Atleta no encontrado");
+  if (a.photo_key) await deletePrivateFile(a.photo_key);
+  revalidatePath("/admin/atletas");
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Foto quitada" };
 }

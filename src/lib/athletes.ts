@@ -20,6 +20,13 @@ export interface Athlete {
   privacy_accepted_at?: Date | string | null;
   privacy_version?: string | null;
   guardian_consent_at?: Date | string | null;
+  // Ficha pública (lib/athlete-card.ts)
+  sport_name?: string | null;
+  height_cm?: number | null;
+  weight_kg?: number | null;
+  photo_key?: string | null;
+  photo_updated_at?: Date | string | null;
+  media_consent_at?: Date | string | null;
 }
 
 export const DOCUMENT_TYPES = { DNI: "DNI", CE: "Carné de extranjería", PASAPORTE: "Pasaporte" } as const;

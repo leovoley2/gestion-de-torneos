@@ -51,3 +51,13 @@ describe("permisos del equipo", () => {
     expect(visibleTournaments([g("results", T1), g("registrations", T2), g("organizer", T1)])?.sort()).toEqual([T1, T2]);
   });
 });
+
+describe("canEditCards", () => {
+  it("solo roles globales que atienden atletas", async () => {
+    const { canEditCards } = await import("./permissions");
+    expect(canEditCards([{ role: "superadmin", tournament_id: null }])).toBe(true);
+    expect(canEditCards([{ role: "registrations", tournament_id: null }])).toBe(true);
+    expect(canEditCards([{ role: "organizer", tournament_id: "t1" }])).toBe(false);
+    expect(canEditCards([{ role: "results", tournament_id: null }])).toBe(false);
+  });
+});

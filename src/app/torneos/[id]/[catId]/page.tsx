@@ -8,6 +8,7 @@ import { Tabs } from "@/components/Tabs";
 import { TeamFilter } from "@/components/TeamFilter";
 import { teamRankingPoints } from "@/lib/ranking";
 import { SiteFooter, SiteHeader } from "@/components/Brand";
+import { getTeamFaces } from "@/lib/team-faces";
 
 // En caché (CDN de Vercel): miles de visitas no tocan la base de datos. Cada cambio de un
 // administrador invalida la caché al instante (revalidatePath en admin/actions.ts); los
@@ -32,7 +33,11 @@ export default async function PublicCategory({ params }: { params: Promise<{ id:
   if (!view || view.tournament.id !== id) notFound();
   const { category, tournament, teams, teamRefs, state, schedule } = view;
 
-  const pairPoints = category.ranking_id ? await teamRankingPoints(category.ranking_id, teams) : null;
+  const [pairPoints, faces] = await Promise.all([
+    category.ranking_id ? teamRankingPoints(category.ranking_id, teams) : null,
+    getTeamFaces(teams),
+  ]);
+  const seeds = new Map(teams.map((t) => [t.id, t.seed]));
   const names = new Map(teamRefs.map((t) => [t.id, t.name]));
   const teamName = (tid: string | null) => (tid ? (names.get(tid) ?? "—") : "—");
   const helpers: Helpers | null = category.generated
@@ -40,6 +45,8 @@ export default async function PublicCategory({ params }: { params: Promise<{ id:
         teamName,
         describe: makeDescribe(category.generated, teamName),
         info: (k) => ({ court: schedule[k]?.court, scheduledAt: schedule[k]?.scheduled_at }),
+        players: (tid) => faces[tid],
+        seed: (tid) => seeds.get(tid),
       }
     : null;
 
@@ -163,7 +170,7 @@ export default async function PublicCategory({ params }: { params: Promise<{ id:
                                   </span>
                                   {!s.time && <span className="text-xs text-navy-400 sm:block">Hora por definir</span>}
                                 </div>
-                                <ul className="grid gap-3 border-l-2 border-sky-200 pl-3 sm:pl-4 lg:grid-cols-2 xl:grid-cols-3">
+                                <ul className="grid gap-3 border-l-2 border-sky-200 pl-3 sm:pl-4 lg:grid-cols-2">
                                   {s.matches.map((m) => (
                                     <li key={m.key} data-teams={[m.teamA, m.teamB].filter(Boolean).join(" ")}>
                                       <MatchCard m={m} helpers={helpers} variant="schedule" />

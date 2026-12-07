@@ -45,10 +45,13 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
           <Wordmark dark />
         </Link>
         <nav className="flex items-center gap-1">
-          <Link href="/ranking" className="btn-ghost px-3 py-1.5 text-xs font-semibold text-white">
+          <Link href="/atletas" className="btn-ghost px-2 py-1.5 text-xs font-semibold whitespace-nowrap text-white sm:px-3">
+            Atletas
+          </Link>
+          <Link href="/ranking" className="btn-ghost px-2 py-1.5 text-xs font-semibold whitespace-nowrap text-white sm:px-3">
             Ranking
           </Link>
-          <Link href="/cuenta" className="btn-ghost px-3 py-1.5 text-xs font-semibold text-white">
+          <Link href="/cuenta" className="btn-ghost px-2 py-1.5 text-xs font-semibold whitespace-nowrap text-white sm:px-3">
             Soy atleta
           </Link>
           <Link href="/admin" className="btn-ghost hidden px-3 py-1.5 text-xs font-medium sm:inline-flex">

@@ -22,6 +22,15 @@ export interface Helpers {
   teamName: (id: string | null) => string;
   describe: (s: Source | null) => string;
   info?: (matchKey: string) => MatchInfo | undefined;
+  /** Jugadores de una dupla con su foto (solo si se puede publicar); activa las fotos en los partidos. */
+  players?: (teamId: string) => PlayerFace[] | undefined;
+  /** Siembra de la dupla (se muestra como "R3"). */
+  seed?: (teamId: string) => number | undefined;
+}
+
+export interface PlayerFace {
+  name: string;
+  photo: string | null;
 }
 
 /** Texto para un lado todavía sin equipo: "1º Grupo A", "Ganador P12"… */
@@ -228,7 +237,13 @@ function Side({ m, id, src, side, helpers }: { m: ResolvedMatch; id: string | nu
         className={`flex min-w-0 items-center gap-2 ${won ? "font-semibold text-navy-950" : lost ? "text-navy-400" : "text-navy-800"}`}
       >
         <span className={`size-1.5 shrink-0 rounded-full ${won ? "bg-sky-500" : "bg-transparent"}`} aria-hidden="true" />
+        {helpers.players && <Faces players={id ? helpers.players(id) : undefined} dim={lost} />}
         <span className={`truncate print:whitespace-normal print:break-words ${id ? "" : "text-navy-300 italic"}`}>{id ? helpers.teamName(id) : helpers.describe(src)}</span>
+        {id && helpers.seed?.(id) !== undefined && (
+          <span className="shrink-0 text-[10px] font-semibold text-navy-300 tabular-nums" title={`Siembra ${helpers.seed(id)}`}>
+            R{helpers.seed(id)}
+          </span>
+        )}
       </span>
       <span className="flex shrink-0 gap-1 tabular-nums">
         {m.result?.walkoverWinner
@@ -324,6 +339,27 @@ export function MatchCard({
         </footer>
       )}
     </article>
+  );
+}
+
+/** Fotos (o iniciales) de los dos jugadores de una dupla, superpuestas. Sin dupla aún: siluetas. */
+function Faces({ players, dim }: { players?: PlayerFace[]; dim: boolean }) {
+  const two = players ?? [null, null];
+  return (
+    <span className={`flex shrink-0 -space-x-2 print:hidden ${dim ? "opacity-60" : ""}`} aria-hidden="true">
+      {two.map((p, i) => (
+        <span key={i} className="grid size-7 place-items-center overflow-hidden rounded-full bg-navy-50 text-[9px] font-bold text-navy-500 ring-2 ring-white">
+          {p?.photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={p.photo} alt="" loading="lazy" className="size-full object-cover object-top" />
+          ) : p ? (
+            p.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase()
+          ) : (
+            <svg viewBox="0 0 16 16" className="size-4 text-navy-200" fill="currentColor"><circle cx="8" cy="6" r="3" /><path d="M2.5 15c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6Z" /></svg>
+          )}
+        </span>
+      ))}
+    </span>
   );
 }
 

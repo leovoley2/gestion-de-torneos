@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { fullName } from "@/lib/athletes";
+import { publicCard, type CardFields, type PublicCard } from "@/lib/athlete-card";
 import { getCategoryView, isUuid } from "@/lib/data";
 import { sql } from "@/lib/db";
 import { computeRanking, getCategoryFinals, getRankings } from "@/lib/ranking";
@@ -27,7 +28,12 @@ export interface PublicAthlete {
   club: string | null;
   city: string | null;
   gender: "F" | "M" | null; // solo para redactar ("campeona"/"campeón")
+  /** Foto, nombre deportivo y datos físicos, ya filtrados por la regla de menores. */
+  card: PublicCard;
 }
+
+/** Columnas de la ficha pública, para las consultas que la necesitan. */
+export const CARD_COLUMNS = "id, first_name, last_name, birthdate, sport_name, height_cm, weight_kg, photo_key, photo_updated_at, media_consent_at";
 
 type Row = {
   team_id: string;
@@ -101,11 +107,11 @@ export async function getAthleteRankings(athleteId: string) {
  */
 export const getPublicProfile = cache(async (athleteId: string) => {
   if (!isUuid(athleteId)) return null;
-  const [a] = await sql<{ id: string; first_name: string; last_name: string; club: string | null; city: string | null; gender: "F" | "M" | null }[]>`
-    select id, first_name, last_name, club, city, gender from athletes where id = ${athleteId}`;
+  const [a] = await sql<(CardFields & { club: string | null; city: string | null; gender: "F" | "M" | null })[]>`
+    select ${sql.unsafe(CARD_COLUMNS)}, club, city, gender from athletes where id = ${athleteId}`;
   if (!a) return null;
   const [participations, rankings] = await Promise.all([getParticipations(a.id), getAthleteRankings(a.id)]);
   if (participations.length === 0 && rankings.length === 0) return null;
-  const athlete: PublicAthlete = { id: a.id, name: fullName(a) || "Atleta", club: a.club, city: a.city, gender: a.gender };
+  const athlete: PublicAthlete = { id: a.id, name: fullName(a) || "Atleta", club: a.club, city: a.city, gender: a.gender, card: publicCard(a) };
   return { athlete, participations, rankings };
 });

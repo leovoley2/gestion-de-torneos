@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { can } from "@/lib/permissions";
+import { can, canEditCards } from "@/lib/permissions";
 import { fullName, isMinor, profileIssues, type Athlete } from "@/lib/athletes";
 import { sql } from "@/lib/db";
 import { isEmailEnabled } from "@/lib/email";
 import { PageTitle } from "@/components/AdminUI";
 import { AthleteAccessButtons, MergeRecordForm } from "./AthleteAccessButtons";
+import { AthleteCardForm } from "./AthleteCardForm";
+import { photoUrl } from "@/lib/athlete-card";
 
 export const metadata = { title: "Atletas · Panel" };
 
@@ -13,6 +15,7 @@ export default async function AdminAthletes({ searchParams }: { searchParams: Pr
   const admin = await requireAdmin();
   if (!can(admin.grants, "athletes.support")) notFound();
   const canMerge = can(admin.grants, "ranking.manage");
+  const canCards = canEditCards(admin.grants);
   const q = ((await searchParams).q ?? "").trim().slice(0, 80);
   const like = `%${q.replace(/[%_\\]/g, "\\$&")}%`;
   const athletes = await sql<(Athlete & { registrations: number })[]>`
@@ -63,6 +66,18 @@ export default async function AdminAthletes({ searchParams }: { searchParams: Pr
               ) : canMerge ? (
                 <MergeRecordForm recordId={a.id} />
               ) : null}
+              {canCards && <AthleteCardForm
+                athleteId={a.id}
+                name={fullName(a) || "Atleta"}
+                needsConsent={!a.birthdate || isMinor(a)}
+                values={{
+                  sportName: a.sport_name ?? null,
+                  heightCm: a.height_cm ?? null,
+                  weightKg: a.weight_kg ?? null,
+                  photoUrl: a.photo_key ? photoUrl(a.id, a.photo_updated_at ?? null) : null,
+                  mediaConsent: Boolean(a.media_consent_at),
+                }}
+              />}
             </li>
           );
         })}

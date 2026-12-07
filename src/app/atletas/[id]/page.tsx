@@ -7,6 +7,7 @@ import { getPublicProfile, type Participation } from "@/lib/athlete-profile";
 import { byYear, initials, profileStats } from "@/lib/profile-stats";
 import { whenLabel } from "@/components/TeamMatchRow";
 import { SiteFooter, SiteHeader } from "@/components/Brand";
+import { formatHeight } from "@/lib/athlete-card";
 import { ShareButton } from "./ShareButton";
 
 // En caché como las demás páginas públicas: cada cambio de la organización o del propio atleta la
@@ -50,16 +51,32 @@ export default async function AthleteProfile({ params }: { params: Promise<{ id:
   const next = upcoming[0];
   const champion = athlete.gender === "M" ? "Campeón" : athlete.gender === "F" ? "Campeona" : "Campeón/a";
   const pct = stats.winRate === null ? null : Math.round(stats.winRate * 100);
+  const { card } = athlete;
+  const facts: [string, string][] = [
+    ...(card.heightCm ? [["Altura", formatHeight(card.heightCm)] as [string, string]] : []),
+    ...(card.weightKg ? [["Peso", `${card.weightKg} kg`] as [string, string]] : []),
+    ...(card.age !== null ? [["Edad", `${card.age} años`] as [string, string]] : []),
+  ];
 
   return (
     <>
       <SiteHeader>
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex items-center gap-5">
-            <Avatar name={athlete.name} />
+            {athlete.card.photoUrl ? <Portrait src={athlete.card.photoUrl} name={athlete.name} /> : <Avatar name={athlete.name} />}
             <div className="min-w-0">
-              <p className="eyebrow text-sky-300">Atleta</p>
+              <p className="eyebrow text-sky-300">{athlete.card.sportName ?? "Atleta"}</p>
               <h1 className="mt-1 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{athlete.name}</h1>
+              {facts.length > 0 && (
+                <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-sky-100/90">
+                  {facts.map(([k, v]) => (
+                    <div key={k} className="flex gap-1.5">
+                      <dt className="text-sky-200/70">{k}</dt>
+                      <dd className="font-semibold text-white tabular-nums">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {athlete.club && <Chip icon="club">{athlete.club}</Chip>}
                 {athlete.city && <Chip icon="pin">{athlete.city}</Chip>}
@@ -255,6 +272,16 @@ export default async function AthleteProfile({ params }: { params: Promise<{ id:
 }
 
 // ───────── Piezas ─────────
+
+/** Foto del atleta (solo llega si se puede publicar: ver lib/athlete-card.ts). */
+function Portrait({ src, name }: { src: string; name: string }) {
+  return (
+    <span className="block aspect-[4/5] w-24 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-b from-navy-700 to-navy-950 shadow-[0_12px_32px_-12px_rgb(56_189_248/0.7)] ring-2 ring-sky-300/70 sm:w-32">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={`Foto de ${name}`} className="size-full object-cover object-top" />
+    </span>
+  );
+}
 
 function Avatar({ name, size = "lg" }: { name: string; size?: "lg" | "sm" }) {
   return size === "lg" ? (

@@ -56,6 +56,10 @@ export function can(grants: RoleGrant[], permission: Permission, tournamentId?: 
   });
 }
 
+/** ¿Puede editar la ficha pública de los atletas (foto, autorización de menores)? Solo roles globales. */
+export const canEditCards = (grants: RoleGrant[]) =>
+  grants.some((g) => g.tournament_id === null && can([g], "athletes.support"));
+
 /** Torneos que estos roles pueden ver en el panel (null = todos). */
 export function visibleTournaments(grants: RoleGrant[]): string[] | null {
   if (grants.some((g) => g.tournament_id === null)) return null;
