@@ -61,6 +61,13 @@ export const formatWhen = (iso?: string | null) =>
 const formatTime = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", timeZone: TZ }) : null;
 
+/** "3" → "Cancha 3"; un nombre propio ("Cancha Central") se deja tal cual. */
+export const courtLabel = (court?: string | null) => {
+  const c = court?.trim();
+  if (!c) return null;
+  return /^\d+$/.test(c) ? `Cancha ${c}` : c;
+};
+
 const BRACKET_NAMES: Record<string, string> = {
   main: "Llave",
   winners: "Ganadores",
@@ -253,7 +260,7 @@ export function MatchRow({ m, helpers }: { m: ResolvedMatch; helpers: Helpers })
         <span className="truncate">
           P{m.number}
           {when && ` · ${when}`}
-          {info?.court && ` · ${info.court}`}
+          {info?.court && ` · ${courtLabel(info.court)}`}
         </span>
         <StatusPill status={m.status} />
       </div>
@@ -289,7 +296,7 @@ export function MatchCard({
         <span className="flex min-w-0 items-center gap-2">
           {schedule && (
             <span className="flex shrink-0 items-center gap-1 rounded-md bg-sky-50 px-1.5 py-0.5 font-semibold text-navy-800 ring-1 ring-sky-100 ring-inset">
-              <CourtIcon /> {info?.court || "Cancha por definir"}
+              <CourtIcon /> {courtLabel(info?.court) ?? "Cancha por definir"}
             </span>
           )}
           <span className="truncate">
@@ -311,7 +318,7 @@ export function MatchCard({
           )}
           {info?.court && (
             <span className="flex items-center gap-1">
-              <CourtIcon /> {info.court}
+              <CourtIcon /> {courtLabel(info.court)}
             </span>
           )}
         </footer>
