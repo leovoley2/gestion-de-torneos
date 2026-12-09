@@ -31,7 +31,7 @@ export function Tabs({ tabs, label }: { tabs: TabItem[]; label: string }) {
       <div
         role="tablist"
         aria-label={label}
-        className="inline-flex rounded-xl border border-navy-100 bg-white p-1 shadow-[0_8px_24px_-12px_rgb(12_31_63/0.25)]"
+        className="inline-flex rounded-xl border border-navy-100 bg-white p-1 shadow-[0_8px_24px_-12px_rgb(11_47_55/0.25)]"
       >
         {tabs.map((t) => (
           <button

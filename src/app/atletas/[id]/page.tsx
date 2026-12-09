@@ -148,7 +148,7 @@ export default async function AthleteProfile({ params }: { params: Promise<{ id:
         <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
           <div className="min-w-0 space-y-8">
             {next && (
-              <section className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgb(12_31_63/0.05),0_12px_32px_-16px_rgb(12_31_63/0.25)] ring-1 ring-sky-200">
+              <section className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgb(11_47_55/0.05),0_12px_32px_-16px_rgb(11_47_55/0.25)] ring-1 ring-sky-200">
                 <div className="flex items-center justify-between gap-3 bg-sky-50 px-5 py-2.5">
                   <p className="flex items-center gap-2 text-xs font-semibold tracking-wide text-sky-800 uppercase">
                     <span className="relative flex size-2" aria-hidden="true">
@@ -342,14 +342,14 @@ function WinRing({ value }: { value: number | null }) {
   const c = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 44 44" className="size-12 shrink-0 -rotate-90" aria-hidden="true">
-      <circle cx="22" cy="22" r={r} fill="none" stroke="#eef4fb" strokeWidth="5" />
+      <circle cx="22" cy="22" r={r} fill="none" stroke="#e3f6f7" strokeWidth="5" />
       {value !== null && value > 0 && (
         <circle
           cx="22"
           cy="22"
           r={r}
           fill="none"
-          stroke="#0ea5e9"
+          stroke="#0aa2b0"
           strokeWidth="5"
           strokeLinecap="round"
           strokeDasharray={`${c * value} ${c}`}
@@ -387,7 +387,7 @@ function PlaceBadge({ p }: { p: Participation }) {
     <span
       aria-label={`Puesto ${place}`}
       className={`grid size-11 shrink-0 place-items-center rounded-full text-base font-bold tabular-nums ${
-        medal ? `bg-gradient-to-br ring-1 ring-inset ${medal} shadow-[0_6px_14px_-8px_rgb(12_31_63/0.6)]` : "bg-navy-50 text-navy-700 ring-1 ring-navy-100"
+        medal ? `bg-gradient-to-br ring-1 ring-inset ${medal} shadow-[0_6px_14px_-8px_rgb(11_47_55/0.6)]` : "bg-navy-50 text-navy-700 ring-1 ring-navy-100"
       }`}
     >
       {place}º
@@ -402,7 +402,7 @@ function TimelineItem({ p, champion }: { p: Participation; champion: string }) {
     <li className="relative">
       {/* Punto de la línea de tiempo */}
       <span aria-hidden="true" className="absolute top-6 -left-[29px] size-2.5 rounded-full bg-white ring-2 ring-sky-400" />
-      <article className="card p-0 transition-shadow duration-200 hover:shadow-[0_1px_2px_rgb(12_31_63/0.05),0_12px_28px_-14px_rgb(12_31_63/0.25)]">
+      <article className="card p-0 transition-shadow duration-200 hover:shadow-[0_1px_2px_rgb(11_47_55/0.05),0_12px_28px_-14px_rgb(11_47_55/0.25)]">
         <div className="flex items-start gap-4 px-4 py-4 sm:px-5">
           <PlaceBadge p={p} />
           <div className="min-w-0 flex-1">

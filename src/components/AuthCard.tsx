@@ -19,7 +19,7 @@ export function AuthCard({
         <Link href="/" className="mb-8 flex justify-center">
           <Wordmark dark />
         </Link>
-        <div className="rounded-2xl bg-white p-6 shadow-[0_24px_48px_-24px_rgb(7_20_41/0.7)] sm:p-7">
+        <div className="rounded-2xl bg-white p-6 shadow-[0_24px_48px_-24px_rgb(6_30_36/0.7)] sm:p-7">
           <h1 className="text-xl font-bold tracking-tight text-navy-900">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-navy-400">{subtitle}</p>}
           {children}

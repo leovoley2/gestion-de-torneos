@@ -33,7 +33,7 @@ function StopCard({ stop }: { stop: OpenStop<RegCategory> }) {
   const closes = closesInLabel(stop.closesAt);
   const urgent = closes === "Cierra hoy" || closes === "Cierra mañana";
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgb(12_31_63/0.05),0_10px_28px_-16px_rgb(12_31_63/0.25)] ring-1 ring-navy-100/70">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgb(11_47_55/0.05),0_10px_28px_-16px_rgb(11_47_55/0.25)] ring-1 ring-navy-100/70">
       <header className="bg-ocean relative px-5 pt-4 pb-5 text-white">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

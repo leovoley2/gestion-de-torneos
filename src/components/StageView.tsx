@@ -137,7 +137,7 @@ export function StageView({
             return (
               <article
                 key={g.key}
-                className="overflow-hidden rounded-2xl border border-navy-100/70 bg-white shadow-[0_1px_2px_rgb(12_31_63/0.04),0_8px_24px_-12px_rgb(12_31_63/0.12)]"
+                className="overflow-hidden rounded-2xl border border-navy-100/70 bg-white shadow-[0_1px_2px_rgb(11_47_55/0.04),0_8px_24px_-12px_rgb(11_47_55/0.12)]"
               >
                 <header className="bg-ocean flex items-center justify-between px-4 py-2.5">
                   <h3 className="text-sm font-semibold text-white">Grupo {g.name}</h3>
@@ -305,7 +305,7 @@ export function MatchCard({
   const schedule = variant === "schedule";
   return (
     <article
-      className={`rounded-xl border bg-white text-sm shadow-[0_1px_2px_rgb(12_31_63/0.05)] ${m.status === "ready" ? "border-sky-200" : "border-navy-100/70"}`}
+      className={`rounded-xl border bg-white text-sm shadow-[0_1px_2px_rgb(11_47_55/0.05)] ${m.status === "ready" ? "border-sky-200" : "border-navy-100/70"}`}
     >
       <header className="flex items-center justify-between gap-2 border-b border-navy-50 px-3.5 py-2 text-[11px] text-navy-400">
         <span className="flex min-w-0 items-center gap-2">

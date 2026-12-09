@@ -32,7 +32,7 @@ export function AthleteGallery({ athletes }: { athletes: GalleryAthlete[] }) {
   return (
     <>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div role="group" aria-label="Rama" className="inline-flex self-start rounded-xl border border-navy-100 bg-white p-1 shadow-[0_8px_24px_-12px_rgb(12_31_63/0.25)]">
+        <div role="group" aria-label="Rama" className="inline-flex self-start rounded-xl border border-navy-100 bg-white p-1 shadow-[0_8px_24px_-12px_rgb(11_47_55/0.25)]">
           {FILTERS.map((f) => (
             <button
               key={f.key}
@@ -84,12 +84,12 @@ export function AthleteGallery({ athletes }: { athletes: GalleryAthlete[] }) {
   );
 }
 
-// Fondo propio de las tarjetas: azul noche con franjas diagonales y un brillo celeste.
+// Fondo propio de las tarjetas: mar profundo con franjas diagonales y un brillo de sol.
 const CARD_BG: React.CSSProperties = {
   backgroundImage: [
-    "radial-gradient(120% 70% at 85% 10%, rgb(56 189 248 / 0.35), transparent 60%)",
-    "repeating-linear-gradient(125deg, transparent 0 46px, rgb(56 189 248 / 0.10) 46px 50px)",
-    "linear-gradient(180deg, #13294b, #0b1a33)",
+    "radial-gradient(120% 70% at 85% 10%, rgb(255 181 71 / 0.30), transparent 60%)",
+    "repeating-linear-gradient(125deg, transparent 0 46px, rgb(53 195 201 / 0.12) 46px 50px)",
+    "linear-gradient(180deg, #067f8c, #05434b)",
   ].join(","),
 };
 
@@ -116,7 +116,7 @@ function AthleteCard({ a }: { a: GalleryAthlete }) {
         <article
           aria-hidden={flipped}
           inert={flipped}
-          className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgb(12_31_63/0.06),0_16px_36px_-18px_rgb(12_31_63/0.45)] [backface-visibility:hidden]"
+          className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgb(11_47_55/0.06),0_16px_36px_-18px_rgb(11_47_55/0.45)] [backface-visibility:hidden]"
         >
           <div className="relative aspect-[4/5]" style={CARD_BG}>
             {a.card.photoUrl ? (
@@ -147,7 +147,7 @@ function AthleteCard({ a }: { a: GalleryAthlete }) {
         <article
           aria-hidden={!flipped}
           inert={!flipped}
-          className="absolute inset-0 flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgb(12_31_63/0.06),0_16px_36px_-18px_rgb(12_31_63/0.45)] ring-1 ring-navy-100 [backface-visibility:hidden] [transform:rotateY(180deg)]"
+          className="absolute inset-0 flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgb(11_47_55/0.06),0_16px_36px_-18px_rgb(11_47_55/0.45)] ring-1 ring-navy-100 [backface-visibility:hidden] [transform:rotateY(180deg)]"
         >
           <header className="relative flex items-center gap-2.5 bg-navy-900 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
             <span className="size-10 shrink-0 overflow-hidden rounded-full sm:size-12 bg-navy-700 ring-2 ring-sky-300/60">

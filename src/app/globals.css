@@ -1,18 +1,42 @@
 @import "tailwindcss";
 
-/* ───────── Paleta: azul marino profundo + azul cielo ───────── */
+/* ───────── Paleta de la playa (la misma de la página de inicio) ─────────
+   "navy" = tinta de mar profundo (textos, bordes, fondos oscuros); "sky" = turquesa del mar
+   (acentos, enlaces); "coral" = acción principal. Se conservan los nombres navy/sky para que
+   todas las pantallas tomen la paleta nueva sin tocar cada clase. */
 @theme {
-  --color-navy-50: #eef4fb;
-  --color-navy-100: #d8e5f5;
-  --color-navy-200: #b0c8e8;
-  --color-navy-300: #7fa3d3;
-  --color-navy-400: #4f7cba;
-  --color-navy-500: #2f5d9e;
-  --color-navy-600: #214a85;
-  --color-navy-700: #1a3a6b;
-  --color-navy-800: #132c54;
-  --color-navy-900: #0c1f3f;
-  --color-navy-950: #071429;
+  --color-navy-50: #eef6f6;
+  --color-navy-100: #dbe7e8;
+  --color-navy-200: #b9cfd2;
+  --color-navy-300: #86a4a9;
+  --color-navy-400: #5a777d;
+  --color-navy-500: #3e6a72;
+  --color-navy-600: #275a63;
+  --color-navy-700: #184b55;
+  --color-navy-800: #0f3d47;
+  --color-navy-900: #0b2f37;
+  --color-navy-950: #061e24;
+
+  --color-sky-50: #e3f6f7;
+  --color-sky-100: #c6eef0;
+  --color-sky-200: #9fe3e8;
+  --color-sky-300: #6fd3da;
+  --color-sky-400: #35c3c9;
+  --color-sky-500: #0aa2b0;
+  --color-sky-600: #067f8c;
+  --color-sky-700: #066a75;
+  --color-sky-800: #08555e;
+  --color-sky-900: #0a464e;
+  --color-sky-950: #062e33;
+
+  --color-coral-50: #fdeeea;
+  --color-coral-100: #fbd9d0;
+  --color-coral-500: #e6472a;
+  --color-coral-600: #cf3a1f;
+  --color-sand-50: #fbf6ec;
+  --color-sand-100: #f6e7c8;
+  --color-sand-200: #e9d3a4;
+  --color-sun: #ffb547;
 
   /* Curvas: ease-out fuerte para entradas e interacción (nunca ease-in en UI). */
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
@@ -29,21 +53,21 @@
 }
 
 body {
-  background: #f2f7fc;
+  background: #f6fafa;
   color: var(--color-navy-950);
 }
 
-/* Fondo de marca: marino con un brillo cielo, como el agua vista desde arriba. */
+/* Fondo de marca: mar turquesa que se hace profundo, con un brillo de sol arriba a la derecha. */
 .bg-ocean {
   background:
-    radial-gradient(120% 90% at 85% -10%, rgb(56 189 248 / 0.35), transparent 55%),
-    radial-gradient(90% 70% at 0% 110%, rgb(14 165 233 / 0.22), transparent 60%),
-    linear-gradient(160deg, var(--color-navy-950), var(--color-navy-800));
+    radial-gradient(70% 90% at 92% -20%, rgb(255 181 71 / 0.28), transparent 55%),
+    radial-gradient(90% 70% at 0% 110%, rgb(53 195 201 / 0.25), transparent 60%),
+    linear-gradient(160deg, var(--color-sky-600), #05434b);
 }
 
 @layer components {
   .input {
-    @apply w-full rounded-lg border border-navy-100 bg-white px-3 py-2 text-sm text-navy-950 shadow-[0_1px_0_rgb(12_31_63/0.03)] outline-none placeholder:text-navy-300;
+    @apply w-full rounded-lg border border-navy-100 bg-white px-3 py-2 text-sm text-navy-950 shadow-[0_1px_0_rgb(11_47_55/0.03)] outline-none placeholder:text-navy-300;
     transition:
       border-color 150ms ease,
       box-shadow 150ms ease;
@@ -75,7 +99,7 @@ body {
     transform: scale(0.97);
   }
   .btn-primary {
-    @apply bg-navy-800 text-white shadow-[0_1px_2px_rgb(7_20_41/0.25),inset_0_1px_0_rgb(255_255_255/0.08)];
+    @apply bg-coral-500 text-white shadow-[0_1px_2px_rgb(6_30_36/0.25),inset_0_1px_0_rgb(255_255_255/0.08)];
   }
   .btn {
     @apply border border-navy-100 bg-white text-navy-800;
@@ -89,7 +113,7 @@ body {
 
   .card,
   .card-link {
-    @apply rounded-2xl border border-navy-100/70 bg-white p-5 shadow-[0_1px_2px_rgb(12_31_63/0.04),0_8px_24px_-12px_rgb(12_31_63/0.12)];
+    @apply rounded-2xl border border-navy-100/70 bg-white p-5 shadow-[0_1px_2px_rgb(11_47_55/0.04),0_8px_24px_-12px_rgb(11_47_55/0.12)];
   }
 
   /* Tarjeta enlazada: se eleva un poco al pasar el mouse (solo en dispositivos con mouse). */
@@ -111,7 +135,7 @@ body {
 
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover {
-    @apply bg-navy-700;
+    @apply bg-coral-600;
   }
   .btn:hover {
     @apply border-sky-200 bg-sky-50;
@@ -126,8 +150,8 @@ body {
     @apply border-sky-200;
     transform: translateY(-2px);
     box-shadow:
-      0 1px 2px rgb(12 31 63 / 0.04),
-      0 16px 32px -16px rgb(12 31 63 / 0.28);
+      0 1px 2px rgb(11 47 55 / 0.04),
+      0 16px 32px -16px rgb(11 47 55 / 0.28);
   }
 }
 

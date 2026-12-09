@@ -42,7 +42,7 @@ export default async function RankingPage({ params }: { params: Promise<{ id: st
         </p>
       </SiteHeader>
       <main className="mx-auto -mt-6 max-w-4xl px-4 sm:px-6">
-        <ol className="overflow-hidden rounded-2xl border border-navy-100/70 bg-white shadow-[0_1px_2px_rgb(12_31_63/0.04),0_8px_24px_-12px_rgb(12_31_63/0.12)]">
+        <ol className="overflow-hidden rounded-2xl border border-navy-100/70 bg-white shadow-[0_1px_2px_rgb(11_47_55/0.04),0_8px_24px_-12px_rgb(11_47_55/0.12)]">
           {rows.map((r) => (
             <li key={r.athleteId} className="border-b border-navy-50 last:border-0">
               <details className="group">

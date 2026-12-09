@@ -18,7 +18,7 @@ export default async function Athletes() {
         <p className="eyebrow text-sky-300">Circuito</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Atletas</h1>
         <p className="mt-2 max-w-xl text-sky-100/80">
-          Quienes juegan el circuito. Toca el botón celeste de una tarjeta para ver su ficha.
+          Quienes juegan el circuito. Toca el botón turquesa de una tarjeta para ver su ficha.
         </p>
       </SiteHeader>
       <main className="mx-auto -mt-5 max-w-6xl px-4 sm:px-6">

@@ -323,7 +323,7 @@ function AthletePicker({
         className="input"
       />
       {q.trim().length >= 2 && (
-        <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-navy-100 bg-white text-sm shadow-[0_12px_32px_-12px_rgb(12_31_63/0.35)]">
+        <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-navy-100 bg-white text-sm shadow-[0_12px_32px_-12px_rgb(11_47_55/0.35)]">
           {results.map((a) => (
             <li key={a.id}>
               <button type="button" className="w-full px-3 py-2 text-left hover:bg-sky-50" onClick={() => onChange(a)}>
