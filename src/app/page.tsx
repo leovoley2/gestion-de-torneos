@@ -3,10 +3,12 @@ import { Barlow, Barlow_Condensed } from "next/font/google";
 import { formatRange } from "@/lib/format";
 import { getLandingRankings, getLandingTournaments } from "@/lib/landing";
 import { getPublishedNews } from "@/lib/news";
+import { getPublicSponsors, getSponsorWhatsapp } from "@/lib/sponsors";
 import { formatNewsDate, newsImageUrl } from "@/lib/news-form";
 import { CalendarIcon, HeroScene, NewsPlaceholder, PinIcon, StatusBadge } from "./_landing/bits";
 import { MonthCalendar } from "./_landing/MonthCalendar";
 import { RankingBox } from "./_landing/RankingBox";
+import { Sponsors } from "./_landing/Sponsors";
 import { Timeline } from "./_landing/Timeline";
 import "./_landing/landing.css";
 
@@ -19,7 +21,13 @@ const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"]
 const barlowC = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-barlow-c" });
 
 export default async function Home() {
-  const [tournaments, rankings, news] = await Promise.all([getLandingTournaments(), getLandingRankings(), getPublishedNews(4)]);
+  const [tournaments, rankings, news, sponsors, sponsorWhatsapp] = await Promise.all([
+    getLandingTournaments(),
+    getLandingRankings(),
+    getPublishedNews(4),
+    getPublicSponsors(),
+    getSponsorWhatsapp(),
+  ]);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Lima" });
   const current = tournaments.filter((t) => t.phase !== "past");
   const past = tournaments.filter((t) => t.phase === "past").reverse();
@@ -187,6 +195,8 @@ export default async function Home() {
             </div>
           </section>
         )}
+
+        <Sponsors sponsors={sponsors} whatsapp={sponsorWhatsapp} />
 
         <section className="lp-band lp-org-band" id="organizar">
           <div className="lp-wrap lp-cta">

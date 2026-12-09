@@ -48,7 +48,7 @@ const argsFor = (arity: number) =>
   Array.from({ length: Math.max(arity, 3) }, (_, i) => (i === 0 ? ID : i === 1 ? form() : ID));
 
 // Se importan una sola vez, antes de los tests (al importar se arman fragmentos SQL que no cuentan).
-const modules = [await import("./actions"), await import("./registration-actions"), await import("./team-actions"), await import("./ranking-actions"), await import("./format-preset-actions"), await import("./news-actions"), await import("./tournament-image-actions")];
+const modules = [await import("./actions"), await import("./registration-actions"), await import("./team-actions"), await import("./ranking-actions"), await import("./format-preset-actions"), await import("./news-actions"), await import("./tournament-image-actions"), await import("./sponsor-actions")];
 async function allActions() {
   return modules.flatMap((mod) =>
     Object.entries(mod).filter(([, v]) => typeof v === "function"),
