@@ -9,6 +9,7 @@ import {
 import { PageTitle } from "@/components/AdminUI";
 import { isEmailEnabled } from "@/lib/email";
 import { createTournament } from "./actions";
+import { OrganizerFields } from "./OrganizerFields";
 import { TournamentList } from "./TournamentList";
 
 export const metadata = { title: "Panel · Torneos Vóley Playa" };
@@ -125,6 +126,7 @@ export default async function AdminHome() {
                   className="input"
                 />
               </label>
+              <OrganizerFields />
               <div className="grid grid-cols-2 gap-3">
                 <label className="block text-sm">
                   <span className="mb-1.5 block font-medium text-navy-700">

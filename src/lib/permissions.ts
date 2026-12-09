@@ -9,7 +9,8 @@ export type Permission =
   | "tournament.edit" // datos, publicar, categorías, duplas, formato, posiciones finales
   | "results.edit" // resultados y programación
   | "registrations.review" // aceptar / rechazar inscripciones
-  | "athletes.support"; // ver atletas, crear fichas, enlaces de contraseña, unir fichas
+  | "athletes.support" // ver atletas, crear fichas, enlaces de contraseña, unir fichas
+  | "news.manage"; // noticias de la página de inicio
 
 export interface RoleGrant {
   role: Role;
@@ -18,7 +19,7 @@ export interface RoleGrant {
 
 export const ROLE_INFO: Record<Role, { label: string; description: string }> = {
   superadmin: { label: "Administrador general", description: "Todo, incluido el equipo, los rankings y las tablas de puntos." },
-  organizer: { label: "Organizador", description: "Torneos, categorías, duplas, formato, inscripciones, resultados y posiciones." },
+  organizer: { label: "Organizador", description: "Torneos, categorías, duplas, formato, inscripciones, resultados, posiciones y noticias." },
   results: { label: "Mesa de resultados", description: "Solo cargar resultados y programación." },
   registrations: { label: "Inscripciones", description: "Revisar inscripciones y atender a los atletas." },
 };
@@ -32,14 +33,15 @@ const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "results.edit",
     "registrations.review",
     "athletes.support",
+    "news.manage",
   ],
-  organizer: ["tournament.create", "tournament.edit", "results.edit", "registrations.review", "athletes.support"],
+  organizer: ["tournament.create", "tournament.edit", "results.edit", "registrations.review", "athletes.support", "news.manage"],
   results: ["results.edit"],
   registrations: ["registrations.review", "athletes.support"],
 };
 
 /** Permisos que no dependen de un torneo: solo los otorga un rol global. */
-const GLOBAL_ONLY: Permission[] = ["staff.manage", "ranking.manage", "tournament.create"];
+const GLOBAL_ONLY: Permission[] = ["staff.manage", "ranking.manage", "tournament.create", "news.manage"];
 
 /**
  * ¿Estos roles permiten la acción? Con `tournamentId`, vale un rol global o uno de ese torneo.

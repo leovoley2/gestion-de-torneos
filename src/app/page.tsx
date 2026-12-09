@@ -1,91 +1,225 @@
 import Link from "next/link";
-import { sql } from "@/lib/db";
-import type { Tournament } from "@/lib/data";
-import { PHASE_LABEL, formatRange, tournamentPhase } from "@/lib/format";
-import { SiteFooter, SiteHeader } from "@/components/Brand";
-import { PhaseBadge } from "@/components/PhaseBadge";
+import { Barlow, Barlow_Condensed } from "next/font/google";
+import { formatRange } from "@/lib/format";
+import { getLandingRankings, getLandingTournaments } from "@/lib/landing";
+import { getPublishedNews } from "@/lib/news";
+import { formatNewsDate, newsImageUrl } from "@/lib/news-form";
+import { CalendarIcon, HeroScene, NewsPlaceholder, PinIcon, StatusBadge } from "./_landing/bits";
+import { MonthCalendar } from "./_landing/MonthCalendar";
+import { RankingBox } from "./_landing/RankingBox";
+import { Timeline } from "./_landing/Timeline";
+import "./_landing/landing.css";
 
 // En caché (CDN de Vercel): miles de visitas no tocan la base de datos. Cada cambio de un
-// administrador invalida la caché al instante (revalidatePath en admin/actions.ts); los
+// administrador invalida la caché al instante (revalidatePath en las acciones del panel); los
 // 5 minutos son solo un respaldo.
 export const revalidate = 300;
 
+const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-barlow" });
+const barlowC = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-barlow-c" });
+
 export default async function Home() {
-  const tournaments = await sql<Tournament[]>`
-    select * from tournaments where published order by start_date desc nulls last, created_at desc`;
+  const [tournaments, rankings, news] = await Promise.all([getLandingTournaments(), getLandingRankings(), getPublishedNews(4)]);
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Lima" });
+  const current = tournaments.filter((t) => t.phase !== "past");
+  const past = tournaments.filter((t) => t.phase === "past").reverse();
+  const upcoming = current.filter((t) => t.start);
 
   return (
-    <>
-      <SiteHeader>
-        <p className="eyebrow text-sky-300">Circuito de vóley playa</p>
-        <h1 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-balance sm:text-5xl">
-          Resultados, llaves y posiciones <span className="text-sky-300">en vivo</span>
-        </h1>
-        <p className="mt-3 max-w-xl text-sky-100/80">
-          Sigue cada partido de tu dupla: programación por cancha, grupos y eliminatorias actualizados al instante.
-        </p>
-      </SiteHeader>
-
-      <main className="mx-auto -mt-6 max-w-6xl px-4 sm:px-6">
-        <h2 className="sr-only">Torneos</h2>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {tournaments.map((t, i) => {
-            const phase = tournamentPhase(t.start_date, t.end_date);
-            return (
-              <li key={t.id} className="rise" style={{ "--i": i } as React.CSSProperties}>
-                <Link href={`/torneos/${t.id}`} className="card-link h-full">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="text-lg leading-snug font-semibold text-navy-900">{t.name}</span>
-                    {phase !== "unknown" && <PhaseBadge phase={phase}>{PHASE_LABEL[phase]}</PhaseBadge>}
-                  </div>
-                  <dl className="mt-4 space-y-1 text-sm text-navy-400">
-                    {t.city && (
-                      <div className="flex items-center gap-2">
-                        <dt className="sr-only">Lugar</dt>
-                        <PinIcon />
-                        <dd>{t.city}</dd>
-                      </div>
-                    )}
-                    {formatRange(t.start_date, t.end_date) && (
-                      <div className="flex items-center gap-2">
-                        <dt className="sr-only">Fechas</dt>
-                        <CalendarIcon />
-                        <dd>{formatRange(t.start_date, t.end_date)}</dd>
-                      </div>
-                    )}
-                  </dl>
-                  <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-sky-600">
-                    Ver torneo <span aria-hidden="true">→</span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-        {tournaments.length === 0 && (
-          <div className="card text-center">
-            <p className="font-semibold text-navy-800">Todavía no hay torneos publicados</p>
-            <p className="mt-1 text-sm text-navy-400">Vuelve pronto: aquí aparecerán la programación y los resultados.</p>
+    <div className={`lp ${barlow.variable} ${barlowC.variable}`}>
+      <header className="lp-header">
+        <nav className="lp-nav lp-wrap" aria-label="Principal">
+          <Link className="lp-brand" href="/">
+            <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+              <circle cx="20" cy="20" r="18" fill="#ffb547" />
+              <path d="M20 2a18 18 0 0 1 14 29M6 9a18 18 0 0 1 27 2M3 25a18 18 0 0 1 17-23" fill="none" stroke="#0b2f37" strokeWidth="2.4" />
+              <circle cx="20" cy="20" r="18" fill="none" stroke="#0b2f37" strokeWidth="2.4" />
+            </svg>
+            <span>
+              Vóley Playa<small>Torneos en vivo</small>
+            </span>
+          </Link>
+          <div className="lp-links">
+            <a href="#torneos">Torneos</a>
+            <a href="#calendario" className="lp-hide-xs">
+              Calendario
+            </a>
+            <Link href="/ranking">Ranking</Link>
+            <Link href="/atletas">Atletas</Link>
+            <Link href="/cuenta">Soy atleta</Link>
           </div>
+          <Link className="lp-btn" href="/admin">
+            Organización
+          </Link>
+        </nav>
+      </header>
+
+      <main>
+        <section className="lp-hero">
+          <HeroScene />
+          <div className="lp-heroTxt">
+            <h1>Resultados, llaves y posiciones en vivo</h1>
+            <p>Torneos de la federación y de academias en un solo lugar: calendario, inscripciones de duplas y ranking.</p>
+            <div className="lp-btns">
+              <a className="lp-btn" href="#torneos">
+                Ver torneos
+              </a>
+              <Link className="lp-btn ghost" href="/cuenta">
+                Soy atleta
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-band" id="torneos">
+          <div className="lp-wrap">
+            <div className="lp-head">
+              <div>
+                <h2>Torneos</h2>
+                <p>Entra a un torneo para ver sus categorías, la programación y los resultados, o para inscribirte con tu dupla.</p>
+              </div>
+            </div>
+            {current.length > 0 ? (
+              <ul className="lp-tgrid">
+                {current.map((t) => {
+                  const when = formatRange(t.start, t.end);
+                  return (
+                    <li key={t.id}>
+                      <article className={`lp-tc ${t.kind === "academia" ? "acad" : ""}`}>
+                        <div className="top">
+                          <h3>
+                            <Link className="stretch" href={`/torneos/${t.id}`}>
+                              {t.name}
+                            </Link>
+                          </h3>
+                          <StatusBadge t={t} />
+                        </div>
+                        <div className="lp-meta">
+                          {t.city && (
+                            <span>
+                              <PinIcon />
+                              {t.city}
+                            </span>
+                          )}
+                          {when && (
+                            <span>
+                              <CalendarIcon />
+                              {when}
+                            </span>
+                          )}
+                        </div>
+                        <div className="lp-tags">
+                          <span className={`lp-tag ${t.kind === "academia" ? "a" : ""}`}>{t.organizer}</span>
+                        </div>
+                        <span className="lp-go">
+                          {t.registering ? "Ver torneo e inscribirme" : "Ver torneo"} <span aria-hidden="true">→</span>
+                        </span>
+                      </article>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="lp-empty">No hay torneos en curso ni próximos. Vuelve pronto: aquí aparecerán la programación y los resultados.</p>
+            )}
+            {past.length > 0 && (
+              <details className="lp-past">
+                <summary>Torneos finalizados ({past.length})</summary>
+                <ul>
+                  {past.map((t) => (
+                    <li key={t.id}>
+                      <Link href={`/torneos/${t.id}`}>
+                        <span>{t.name}</span>
+                        <small>{[t.city, formatRange(t.start, t.end)].filter(Boolean).join(" · ")}</small>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
+        </section>
+
+        {upcoming.length > 0 && (
+          <section className="lp-band lp-sand" id="etapas" aria-label="Próximas etapas">
+            <div className="lp-wrap">
+              <Timeline items={upcoming} />
+            </div>
+          </section>
         )}
+
+        <section className="lp-band" id="ranking-calendario">
+          <div className="lp-wrap lp-duo">
+            <div className="lp-panel">
+              <RankingBox rankings={rankings} />
+            </div>
+            <div className="lp-panel" id="calendario">
+              <MonthCalendar items={tournaments} today={today} />
+            </div>
+          </div>
+        </section>
+
+        {news.length > 0 && (
+          <section className="lp-band" id="noticias" style={{ paddingTop: 0 }}>
+            <div className="lp-wrap">
+              <div className="lp-head">
+                <h2>Noticias</h2>
+                <Link href="/noticias" className="lp-more">
+                  Ver todas →
+                </Link>
+              </div>
+              <ul className="lp-news">
+                {news.map((n, i) => (
+                  <li key={n.id}>
+                    <Link href={`/noticias/${n.id}`} className="lp-nc">
+                      {n.image_key ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={newsImageUrl(n.id, n.image_updated_at)} alt="" loading="lazy" />
+                      ) : (
+                        <NewsPlaceholder i={i} />
+                      )}
+                      <div>
+                        <time dateTime={n.published_on}>{formatNewsDate(n.published_on)}</time>
+                        <h3>{n.title}</h3>
+                        <p>{n.summary}</p>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        <section className="lp-band lp-org-band" id="organizar">
+          <div className="lp-wrap lp-cta">
+            <div>
+              <h2>¿Organizas un torneo?</h2>
+              <p>
+                La federación y las academias autorizadas cargan sus torneos, revisan inscripciones y publican resultados
+                desde el panel de organización.
+              </p>
+            </div>
+            <Link className="lp-btn" href="/admin">
+              Acceso organización
+            </Link>
+          </div>
+        </section>
       </main>
-      <SiteFooter />
-    </>
-  );
-}
 
-function PinIcon() {
-  return (
-    <svg viewBox="0 0 20 20" className="size-4 shrink-0 text-sky-500" fill="currentColor" aria-hidden="true">
-      <path d="M10 2a6 6 0 0 0-6 6c0 4.4 6 10 6 10s6-5.6 6-10a6 6 0 0 0-6-6Zm0 8.2A2.2 2.2 0 1 1 10 5.8a2.2 2.2 0 0 1 0 4.4Z" />
-    </svg>
-  );
-}
-
-function CalendarIcon() {
-  return (
-    <svg viewBox="0 0 20 20" className="size-4 shrink-0 text-sky-500" fill="currentColor" aria-hidden="true">
-      <path d="M6 2a1 1 0 0 1 1 1v1h6V3a1 1 0 1 1 2 0v1h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1V3a1 1 0 0 1 1-1Zm10 7H4v7h12V9Z" />
-    </svg>
+      <footer className="lp-band lp-footer">
+        <div className="lp-wrap">
+          <div>
+            <b style={{ font: "800 22px var(--display)" }}>Vóley Playa · Torneos en vivo</b>
+            <p>Resultados oficiales cargados por la organización del torneo.</p>
+          </div>
+          <div>
+            <p>
+              <Link href="/noticias">Noticias</Link> · <Link href="/privacidad">Política de privacidad</Link>
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }

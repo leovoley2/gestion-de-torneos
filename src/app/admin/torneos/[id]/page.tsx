@@ -15,6 +15,7 @@ import { getCategorySummaries, progressOf } from "@/lib/admin-dashboard";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { PageTitle, PublishedBadge, SectionTitle } from "@/components/AdminUI";
 import { PhaseBadge } from "@/components/PhaseBadge";
+import { OrganizerFields } from "../../OrganizerFields";
 
 const STATUS = {
   setup: { label: "Preparando", phase: "upcoming" },
@@ -220,6 +221,7 @@ export default async function AdminTournament({
                   className="input"
                 />
               </label>
+              <OrganizerFields kind={t.organizer_kind} name={t.organizer_name} />
               <div className="grid grid-cols-2 gap-3">
                 <label className="block text-sm">
                   <span className="mb-1.5 block font-medium text-navy-700">
