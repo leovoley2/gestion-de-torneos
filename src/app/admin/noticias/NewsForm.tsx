@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { MAX_UPLOAD_LABEL } from "@/lib/upload-limits";
+import { shrinkImage } from "@/lib/shrink-image";
+import { MAX_UPLOAD_BYTES, tooBigMessage } from "@/lib/upload-limits";
 import type { NewsResult } from "../news-actions";
 
 interface Defaults {
@@ -21,7 +22,16 @@ export function NewsForm({
   defaults?: Defaults;
   submitLabel: string;
 }) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState(async (prev: NewsResult, fd: FormData): Promise<NewsResult> => {
+    const file = fd.get("image");
+    if (file instanceof File && file.size > 0) {
+      // Lado mayor 1600 px: nítida en la noticia y liviana (≈200–500 KB).
+      const small = await shrinkImage(file, 1600);
+      if (small.size > MAX_UPLOAD_BYTES) return { ok: false, error: tooBigMessage(small.size) };
+      fd.set("image", small);
+    }
+    return action(prev, fd);
+  }, null);
   return (
     <form action={formAction} className="space-y-4">
       <label className="block text-sm">
@@ -53,7 +63,7 @@ export function NewsForm({
         <label className="block text-sm">
           <span className="mb-1.5 block font-medium text-navy-700">{defaults ? "Cambiar foto" : "Foto (opcional)"}</span>
           <input name="image" type="file" accept="image/jpeg,image/png,image/webp" className="input" />
-          <span className="mt-1 block text-xs text-navy-400">JPG, PNG o WEBP, hasta {MAX_UPLOAD_LABEL}.</span>
+          <span className="mt-1 block text-xs text-navy-400">JPG, PNG o WEBP. Se achica sola antes de subirla.</span>
         </label>
       </div>
       {state && (

@@ -3,20 +3,11 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { removeAthletePhoto, updateAthleteCard } from "@/app/admin/registration-actions";
+import { shrinkImage } from "@/lib/shrink-image";
 
 const MAX_SIDE = 900; // px del lado mayor: nítida en tarjetas grandes y liviana (≈100–200 KB)
 
-/** Reduce la foto en el navegador (WEBP, lado mayor 900 px) antes de subirla. */
-async function shrink(file: File): Promise<File> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/webp", 0.85));
-  return blob ? new File([blob], "foto.webp", { type: "image/webp" }) : file;
-}
+const shrink = (file: File) => shrinkImage(file, MAX_SIDE);
 
 export interface CardFormValues {
   sportName: string | null;
