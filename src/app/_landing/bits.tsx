@@ -91,9 +91,8 @@ export function HeroScene() {
       </g>
       <g transform="translate(1030 150)">
         <path d="M-160 90Q-60 -40 40 30" fill="none" stroke="#0b2f37" strokeWidth="2" strokeDasharray="4 8" opacity=".5" />
-        <circle cx="40" cy="30" r="26" fill="#fff" />
-        <path d="M40 4a26 26 0 0 1 20 43M20 13a26 26 0 0 1 39 3M15 37a26 26 0 0 1 25-33" fill="none" stroke="#0aa2b0" strokeWidth="4" />
-        <circle cx="40" cy="30" r="26" fill="none" stroke="#0b2f37" strokeWidth="2" />
+        {/* El balón del logo (public/logo-balon.png), centrado donde termina la trayectoria. */}
+        <image href="/logo-balon.png" x="11" y="1" width="58" height="58" />
       </g>
     </svg>
   );
