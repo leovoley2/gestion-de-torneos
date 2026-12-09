@@ -30,11 +30,8 @@ export default async function Home() {
       <header className="lp-header">
         <nav className="lp-nav lp-wrap" aria-label="Principal">
           <Link className="lp-brand" href="/">
-            <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
-              <circle cx="20" cy="20" r="18" fill="#ffb547" />
-              <path d="M20 2a18 18 0 0 1 14 29M6 9a18 18 0 0 1 27 2M3 25a18 18 0 0 1 17-23" fill="none" stroke="#0b2f37" strokeWidth="2.4" />
-              <circle cx="20" cy="20" r="18" fill="none" stroke="#0b2f37" strokeWidth="2.4" />
-            </svg>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-balon.png" alt="" width={40} height={40} />
             <span>
               Vóley Playa<small>Torneos en vivo</small>
             </span>

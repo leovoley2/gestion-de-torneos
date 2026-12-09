@@ -1,23 +1,9 @@
 import Link from "next/link";
 
-/** Marca: balón de vóley estilizado sobre un círculo de sol (como la página de inicio). */
+/** Marca: el balón de vóley del logo (public/logo-balon.png). */
 export function LogoMark({ className = "size-8" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="logo-sky" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffd08a" />
-          <stop offset="1" stopColor="#ffb547" />
-        </linearGradient>
-      </defs>
-      <circle cx="16" cy="16" r="15" fill="url(#logo-sky)" />
-      <g fill="none" stroke="#0b2f37" strokeWidth="1.6" strokeLinecap="round">
-        <circle cx="16" cy="16" r="10.5" />
-        <path d="M16 5.5c-2.6 3.4-3.2 7.2-1.8 10.5M26.2 13.5c-4.1-.6-7.8.5-10.3 3M9.4 24.4c1.6-3.9 4.3-6.6 6.6-8.4" />
-        <path d="M13.2 16.4c3.4 1 6.1 3.3 7.6 7.1" />
-      </g>
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/logo-balon.png" alt="" width={32} height={32} className={`${className} shrink-0 object-contain`} />;
 }
 
 export function Wordmark({ dark = false }: { dark?: boolean }) {
