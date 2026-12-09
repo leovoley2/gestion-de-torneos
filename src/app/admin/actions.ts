@@ -14,6 +14,7 @@ import {
   type SetScore,
 } from "@/lib/engine";
 import { requirePermission } from "@/lib/auth";
+import { deletePrivateFile } from "@/lib/storage";
 import { eligibilityIssues, fullName, type Athlete } from "@/lib/athletes";
 import { getCategoryView, isUuid } from "@/lib/data";
 import { sql } from "@/lib/db";
@@ -113,7 +114,8 @@ export async function duplicateTournament(id: string, formData: FormData) {
 export async function deleteTournament(id: string) {
   await requirePermission("tournament.edit", { tournamentId: id });
   assertId(id);
-  await sql`delete from tournaments where id = ${id}`;
+  const [gone] = await sql<{ image_key: string | null }[]>`delete from tournaments where id = ${id} returning image_key`;
+  if (gone?.image_key) await deletePrivateFile(gone.image_key);
   revalidatePath("/", "layout");
   redirect("/admin");
 }

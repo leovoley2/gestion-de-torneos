@@ -16,6 +16,8 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 import { PageTitle, PublishedBadge, SectionTitle } from "@/components/AdminUI";
 import { PhaseBadge } from "@/components/PhaseBadge";
 import { OrganizerFields } from "../../OrganizerFields";
+import { tournamentImageUrl } from "@/lib/organizer";
+import { TournamentImageForm } from "./TournamentImageForm";
 
 const STATUS = {
   setup: { label: "Preparando", phase: "upcoming" },
@@ -195,6 +197,7 @@ export default async function AdminTournament({
 
         {canEdit && (
           <div className="space-y-6">
+            <TournamentImageForm id={t.id} imageUrl={t.image_key ? tournamentImageUrl(t.id, t.image_updated_at) : null} />
             <form
               action={updateTournament.bind(null, t.id)}
               className="card space-y-4"

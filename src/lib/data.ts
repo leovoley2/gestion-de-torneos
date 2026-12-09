@@ -19,6 +19,8 @@ export interface Tournament {
   payment_instructions?: string | null;
   organizer_kind: "federacion" | "academia";
   organizer_name: string | null;
+  image_key: string | null;
+  image_updated_at: Date | string | null;
 }
 
 export interface Category {

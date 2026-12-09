@@ -126,6 +126,8 @@
 .lp-when { font: 700 19px/1 var(--display); white-space: nowrap; height: 34px; }
 .lp-dot { position: relative; width: 76px; height: 76px; margin: 0 auto 14px; border-radius: 50%; background: #fff; border: 4px solid var(--sea); display: grid; place-items: center; }
 .lp-dot svg { width: 44px; height: 44px; }
+.lp-dot.img { overflow: hidden; }
+.lp-dot.img img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .lp-stop.acad .lp-dot { border-color: var(--acad); }
 .lp-stop h3 { font-size: 20px; font-weight: 700; }
 .lp-stop h3 a { text-decoration: none; }

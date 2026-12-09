@@ -4,7 +4,7 @@ import { fullName } from "@/lib/athletes";
 import { CARD_COLUMNS } from "@/lib/athlete-profile";
 import { sql } from "@/lib/db";
 import { tournamentPhase, type Phase } from "@/lib/format";
-import { organizerLabel } from "@/lib/organizer";
+import { organizerLabel, tournamentImageUrl } from "@/lib/organizer";
 import { computeRanking, getRankings } from "@/lib/ranking";
 
 // Datos de la página de inicio. Todo sale de torneos y rankings PUBLICADOS.
@@ -21,6 +21,8 @@ export interface LandingTournament {
   /** Alguna categoría acepta inscripciones ahora (abierta, sin formato, en plazo y con cupo). */
   registering: boolean;
   categories: string[]; // nombres sin repetir, en orden
+  /** Logo o foto del torneo (círculo de «Próximas etapas»); null = se muestra la pelota. */
+  imageUrl: string | null;
 }
 
 export async function getLandingTournaments(): Promise<LandingTournament[]> {
@@ -35,9 +37,12 @@ export async function getLandingTournaments(): Promise<LandingTournament[]> {
       organizer_name: string | null;
       registering: boolean;
       categories: string[] | null;
+      image_key: string | null;
+      image_updated_at: Date | null;
     }[]
   >`
     select t.id, t.name, t.city, t.start_date::text, t.end_date::text, t.organizer_kind, t.organizer_name,
+      t.image_key, t.image_updated_at,
       exists (
         select 1 from categories c where c.tournament_id = t.id and c.registration_open and c.format is null
           and (c.registration_deadline is null or c.registration_deadline > now())
@@ -57,6 +62,7 @@ export async function getLandingTournaments(): Promise<LandingTournament[]> {
     organizer: organizerLabel(t),
     registering: t.registering,
     categories: (t.categories ?? []).sort((a, b) => a.localeCompare(b, "es")),
+    imageUrl: t.image_key ? tournamentImageUrl(t.id, t.image_updated_at) : null,
   }));
 }
 

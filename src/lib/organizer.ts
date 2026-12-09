@@ -26,3 +26,7 @@ export function parseOrganizer(
   if (kind === "academia" && !name) return { ok: false, error: "Indica el nombre de la academia o club que organiza" };
   return { ok: true, kind, name };
 }
+
+/** URL pública de la imagen del torneo; ?v cambia con cada imagen nueva para no ver una vieja en caché. */
+export const tournamentImageUrl = (id: string, updatedAt: Date | string | null) =>
+  `/api/torneos/${id}/imagen?v=${updatedAt ? new Date(updatedAt).getTime().toString(36) : "0"}`;

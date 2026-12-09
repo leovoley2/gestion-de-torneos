@@ -66,8 +66,13 @@ export function Timeline({ items }: { items: LandingTournament[] }) {
               <div className="lp-when">
                 {t.start ? (t.end && t.end !== t.start ? `${dayMonth(t.start)} a ${dayMonth(t.end)}` : dayMonth(t.start)) : "Por definir"}
               </div>
-              <div className="lp-dot">
-                <Ball academy={t.kind === "academia"} />
+              <div className={`lp-dot ${t.imageUrl ? "img" : ""}`}>
+                {t.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={t.imageUrl} alt="" loading="lazy" />
+                ) : (
+                  <Ball academy={t.kind === "academia"} />
+                )}
               </div>
               <h3>
                 <Link href={`/torneos/${t.id}`}>{t.name}</Link>
