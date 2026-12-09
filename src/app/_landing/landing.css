@@ -72,7 +72,7 @@
 /* portada */
 .lp-hero { position: relative; min-height: clamp(340px, 40vw, 440px); display: grid; align-items: start; overflow: hidden; background: linear-gradient(#9fe3e8, #fff1d2); }
 .lp-hero > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lp-heroTxt { position: relative; padding: clamp(28px, 5vw, 64px) max(5vw, 16px) 0; max-width: 1240px; width: 100%; margin: 0 auto; }
+.lp-heroTxt { position: relative; padding: clamp(28px, 5vw, 64px) max(5vw, 16px) clamp(32px, 5vw, 72px); max-width: 1240px; width: 100%; margin: 0 auto; }
 .lp-hero h1 { font-size: clamp(40px, 6vw, 72px); font-weight: 800; max-width: 12ch; }
 .lp-hero p { font-size: 18px; max-width: 38ch; margin: 12px 0 20px; font-weight: 500; }
 @media (max-width: 900px) {
