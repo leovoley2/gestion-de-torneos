@@ -54,9 +54,9 @@ export default async function AdminTournament({
         }
         actions={
           <>
-            {(canEdit || can(admin.grants, "results.edit", id)) && (
-              <Link href={`/admin/torneos/${t.id}/hoja`} className="btn">
-                Hoja por cancha
+            {can(admin.grants, "schedule.edit", id) && (
+              <Link href={`/admin/arbitros/${t.id}`} className="btn">
+                Programación y árbitros
               </Link>
             )}
             {can(admin.grants, "registrations.review", id) && (

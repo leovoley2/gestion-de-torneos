@@ -68,6 +68,13 @@ describe("roles limitados", () => {
     expect(allowed.sort()).toEqual(["saveResult", "saveSchedule"]);
   });
 
+  it("Jefe de árbitros: solo cancha y horario", async () => {
+    grants = [{ role: "referees", tournament_id: T1 }];
+    const allowed: string[] = [];
+    for (const [name, fn] of actions) if ((await outcome(fn)) === "permitida") allowed.push(name);
+    expect(allowed.sort()).toEqual(["saveSchedule"]);
+  });
+
   it("Organizador de OTRO torneo: no puede tocar este", async () => {
     grants = [{ role: "organizer", tournament_id: "33333333-3333-4333-8333-333333333333" }];
     const allowed: string[] = [];

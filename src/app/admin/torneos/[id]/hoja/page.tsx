@@ -2,11 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { can } from "@/lib/permissions";
-import { getCategoryView, isUuid, type Tournament } from "@/lib/data";
+import { isUuid, type Tournament } from "@/lib/data";
 import { sql } from "@/lib/db";
-import { makeDescribe } from "@/components/StageView";
 import { PrintButton } from "@/components/PrintButton";
-import { NO_COURT, dayOf, groupByDayAndCourt, type SheetMatch } from "@/lib/court-sheet";
+import { courtName, courtOrder, dayOf, groupByDayAndCourt } from "@/lib/court-sheet";
+import { getTournamentMatches } from "@/lib/tournament-matches";
 
 export const metadata = { title: "Hoja de partidos · Panel" };
 export const dynamic = "force-dynamic";
@@ -28,49 +28,18 @@ export default async function CourtSheet({
   const sp = await searchParams;
   const admin = await requireAdmin();
   if (!isUuid(id)) notFound();
-  if (!can(admin.grants, "results.edit", id) && !can(admin.grants, "tournament.edit", id)) notFound();
+  if (!can(admin.grants, "schedule.edit", id)) notFound();
   const [t] = await sql<Tournament[]>`select * from tournaments where id = ${id}`;
   if (!t) notFound();
-  const cats = await sql<{ id: string }[]>`select id from categories where tournament_id = ${id} and generated is not null order by created_at`;
-
-  const all: SheetMatch[] = [];
-  for (const { id: catId } of cats) {
-    const view = await getCategoryView(catId, { includeDrafts: true });
-    if (!view?.state || !view.category.generated) continue;
-    const names = new Map(view.teamRefs.map((r) => [r.id, r.name]));
-    const teamName = (tid: string | null) => (tid ? (names.get(tid) ?? "—") : "—");
-    const describe = makeDescribe(view.category.generated, teamName);
-    for (const m of view.state.matches) {
-      if (m.status === "cancelled") continue;
-      const s = view.schedule[m.key];
-      // Entran los programados y los que ya tienen las dos duplas definidas.
-      if (!s?.scheduled_at && !s?.court && m.status !== "ready") continue;
-      all.push({
-        key: `${catId}-${m.key}`,
-        categoryName: view.category.name,
-        number: m.number,
-        label: m.label,
-        teamA: m.teamA ? teamName(m.teamA) : describe(m.a),
-        teamB: m.teamB ? teamName(m.teamB) : describe(m.b),
-        court: s?.court ?? null,
-        scheduledAt: s?.scheduled_at ?? null,
-        score:
-          m.status === "finished" && m.result
-            ? m.result.walkoverWinner
-              ? "W.O."
-              : m.result.sets.map((x) => `${x.a}-${x.b}`).join(", ")
-            : null,
-      });
-    }
-  }
+  const all = await getTournamentMatches(id);
 
   const days = [...new Set(all.map((m) => dayOf(m.scheduledAt)))].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
-  const courts = [...new Set(all.map((m) => m.court?.trim() || NO_COURT))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
+  const courts = [...new Set(all.map((m) => courtName(m.court)))].sort(courtOrder);
   const showPlayed = sp.jugados === "1";
   const filtered = all.filter(
     (m) =>
       (sp.dia === undefined || sp.dia === "todos" || dayOf(m.scheduledAt) === sp.dia) &&
-      (!sp.cancha || (m.court?.trim() || NO_COURT) === sp.cancha) &&
+      (!sp.cancha || courtName(m.court) === sp.cancha) &&
       (showPlayed || !m.score),
   );
   const groups = groupByDayAndCourt(filtered);
@@ -79,8 +48,8 @@ export default async function CourtSheet({
     <div className="space-y-6 print:space-y-0">
       <style>{`@page { size: A4 landscape; margin: 10mm; }`}</style>
       <div className="space-y-4 print:hidden">
-        <Link href={`/admin/torneos/${id}`} className="text-sm font-medium text-sky-700">
-          ← {t.name}
+        <Link href={`/admin/arbitros/${id}`} className="text-sm font-medium text-sky-700">
+          ← Programación de {t.name}
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -121,7 +90,7 @@ export default async function CourtSheet({
             <header className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-navy-100 pb-2">
               <h2 className="text-xl font-bold text-navy-900">{c.court}</h2>
               <p className="text-sm text-navy-600 first-letter:uppercase">
-                {t.name} · {dayLabel(d.day)}
+                {t.name} · {dayLabel(d.day)} · {c.matches.length} {c.matches.length === 1 ? "partido" : "partidos"}
               </p>
             </header>
             <table className="w-full border-collapse text-sm">

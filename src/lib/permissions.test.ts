@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { can, visibleTournaments, type RoleGrant } from "./permissions";
+import { can, canInSomeTournament, visibleTournaments, type RoleGrant } from "./permissions";
 
 const T1 = "t1";
 const T2 = "t2";
@@ -22,6 +22,18 @@ describe("permisos del equipo", () => {
     expect(can(mesa, "tournament.edit", T1)).toBe(false);
     expect(can(mesa, "registrations.review", T1)).toBe(false);
     expect(can(mesa, "staff.manage")).toBe(false);
+  });
+
+  it("el jefe de árbitros solo cambia cancha y horario", () => {
+    const jefe = [g("referees", T1)];
+    expect(can(jefe, "schedule.edit", T1)).toBe(true);
+    expect(can(jefe, "schedule.edit", T2)).toBe(false);
+    expect(can(jefe, "results.edit", T1)).toBe(false);
+    expect(can(jefe, "tournament.edit", T1)).toBe(false);
+    expect(canInSomeTournament(jefe, "schedule.edit")).toBe(true);
+    expect(canInSomeTournament([g("registrations")], "schedule.edit")).toBe(false);
+    // La mesa de resultados también puede programar.
+    expect(can([g("results")], "schedule.edit", T1)).toBe(true);
   });
 
   it("un rol de un torneo no sirve para otro", () => {

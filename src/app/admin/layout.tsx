@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/auth";
-import { can } from "@/lib/permissions";
+import { can, canInSomeTournament } from "@/lib/permissions";
 import { isEmailEnabled } from "@/lib/email";
 import { signOut } from "@/app/login/actions";
 import { Wordmark } from "@/components/Brand";
@@ -12,6 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!admin) redirect("/login");
   const items: NavItem[] = [
     { href: "/admin", label: "Inicio", also: ["/admin/torneos", "/admin/categorias", "/admin/archivo"] },
+    ...(canInSomeTournament(admin.grants, "schedule.edit") ? [{ href: "/admin/arbitros", label: "Árbitros" }] : []),
     ...(can(admin.grants, "athletes.support") ? [{ href: "/admin/atletas", label: "Atletas" }] : []),
     ...(can(admin.grants, "ranking.manage") ? [{ href: "/admin/ranking", label: "Ranking" }] : []),
     ...(can(admin.grants, "news.manage") ? [{ href: "/admin/noticias", label: "Noticias" }] : []),

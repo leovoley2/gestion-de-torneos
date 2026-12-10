@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { ROLE_INFO, can } from "@/lib/permissions";
 import {
@@ -24,6 +25,8 @@ const TASK_ICON: Record<Task["kind"], string> = {
 
 export default async function AdminHome() {
   const admin = await requireAdmin();
+  // El jefe de árbitros solo trabaja con la programación: entra directo ahí.
+  if (admin.grants.every((g) => g.role === "referees")) redirect("/admin/arbitros");
   const canCreate = can(admin.grants, "tournament.create");
   const { tournaments, categories, archived } = await getDashboard(admin.grants);
   // En desarrollo no se avisa: ahí los correos se guardan a propósito en lugar de enviarse.

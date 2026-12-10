@@ -476,7 +476,7 @@ export async function saveSchedule(
   court: string,
   scheduledAt: string | null,
 ): Promise<Result> {
-  await requirePermission("results.edit", { categoryId });
+  await requirePermission("schedule.edit", { categoryId });
   assertId(categoryId);
   const when = scheduledAt ? new Date(scheduledAt) : null;
   if (when && Number.isNaN(when.getTime())) return fail("Fecha inválida");

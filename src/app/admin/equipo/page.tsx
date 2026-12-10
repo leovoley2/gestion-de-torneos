@@ -47,7 +47,7 @@ export default async function TeamPage() {
         </p>
       </PageTitle>
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {(Object.keys(ROLE_INFO) as Role[]).map((r) => (
           <div key={r} className="card px-4 py-3">
             <p className="text-sm font-semibold text-navy-900">{ROLE_INFO[r].label}</p>
