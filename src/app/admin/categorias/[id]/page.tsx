@@ -10,6 +10,8 @@ import { deleteCategory, resetFormat } from "@/app/admin/actions";
 import { TeamsManager } from "./TeamsManager";
 import { FormatBuilder } from "./FormatBuilder";
 import { ResultsEditor } from "./ResultsEditor";
+import { FinalsMatchCard } from "./FinalsMatchCard";
+import { stageRules } from "@/lib/engine";
 import { RegistrationsSection } from "./Registrations";
 import { RankingPanel } from "./RankingPanel";
 import { teamRankingPoints } from "@/lib/ranking";
@@ -42,6 +44,14 @@ export default async function AdminCategory({ params }: { params: Promise<{ id: 
   const results = Object.keys(view.results ?? {}).length;
   const total = state?.matches.filter((m) => m.status !== "cancelled").length ?? 0;
   const step = !hasFormat ? (teams.length >= 2 ? 2 : 1) : 3;
+  // Llave con final: se puede dar a la final y al 3er puesto su propio tipo de partido.
+  const bracket = category.format?.stages.find((s) => s.type === "single_elimination" || s.type === "double_elimination");
+  const bracketMatch = bracket && category.format ? stageRules(category.format, bracket).match : null;
+  const pick = (m: { setsToWin: number; setPoints: number; decidingSetPoints: number }) => ({
+    setsToWin: m.setsToWin,
+    setPoints: m.setPoints,
+    decidingSetPoints: m.decidingSetPoints,
+  });
 
   return (
     <div className="space-y-6">
@@ -110,6 +120,13 @@ export default async function AdminCategory({ params }: { params: Promise<{ id: 
                 teamNames={teamNames}
                 describe={describeByMatch}
                 schedule={schedule}
+              />
+            )}
+            {canEdit && bracket && bracketMatch && (
+              <FinalsMatchCard
+                categoryId={category.id}
+                bracketMode={pick(bracketMatch)}
+                current={bracket.rules?.finalsMatch ? pick({ ...bracketMatch, ...bracket.rules.finalsMatch }) : null}
               />
             )}
             {canEdit && (

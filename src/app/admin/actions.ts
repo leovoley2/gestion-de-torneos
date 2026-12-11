@@ -7,9 +7,11 @@ import {
   generateFormat,
   resolveTournament,
   resultConflicts,
-  stageRules,
+  matchRulesFor,
+  matchRulesProblem,
   validateFormat,
   type FormatDefinition,
+  type MatchMode,
   type MatchResult,
   type SetScore,
 } from "@/lib/engine";
@@ -386,6 +388,49 @@ export async function saveFormat(categoryId: string, formatJson: string): Promis
   return { ok: true, message: kept ? `Formato actualizado: se conservaron ${kept} resultados` : "Formato guardado" };
 }
 
+/**
+ * Tipo de partido solo para la final y el 3er puesto de las llaves (`null` = como el resto de la llave).
+ * El resto de partidos no cambia, así que cuartos y semis ya jugados a 1 set siguen valiendo.
+ */
+export async function saveFinalsMatch(categoryId: string, mode: MatchMode | null): Promise<Result> {
+  await requirePermission("tournament.edit", { categoryId });
+  assertId(categoryId);
+  const view = await getCategoryView(categoryId, { includeDrafts: true });
+  const { format, generated } = view?.category ?? {};
+  if (!view || !format || !generated) return fail("La categoría no tiene formato");
+  const finals = mode
+    ? { setsToWin: Number(mode.setsToWin), setPoints: Number(mode.setPoints), decidingSetPoints: Number(mode.decidingSetPoints) }
+    : null;
+  const isBracket = (t: string) => t === "single_elimination" || t === "double_elimination";
+  if (!format.stages.some((st) => isBracket(st.type))) return fail("Esta categoría no tiene llave con final");
+  const next: FormatDefinition = {
+    ...format,
+    stages: format.stages.map((st) => {
+      if (!isBracket(st.type)) return st;
+      const rules = { ...st.rules };
+      delete rules.finalsMatch;
+      if (finals) rules.finalsMatch = finals;
+      return { ...st, rules: Object.keys(rules).length ? rules : undefined };
+    }),
+  };
+  for (const st of next.stages) {
+    if (!st.rules?.finalsMatch) continue;
+    const problem = matchRulesProblem({ ...format.rules.match, ...st.rules.match, ...st.rules.finalsMatch });
+    if (problem) return fail(`Final y 3er puesto: ${problem}`);
+  }
+  const conflicts = resultConflicts(
+    { format, gen: generated, teams: view.teamRefs },
+    { format: next, gen: generated, teams: view.teamRefs },
+    view.results,
+  );
+  if (conflicts.length) {
+    return fail(`Ya hay resultados que no cumplen el nuevo tipo de partido:\n• ${conflicts.join("\n• ")}\nBorra esos resultados primero.`);
+  }
+  await sql`update categories set format = ${sql.json(JSON.parse(JSON.stringify(next)))} where id = ${categoryId}`;
+  refresh(categoryId);
+  return { ok: true, message: finals ? "Final y 3er puesto actualizados" : "Final y 3er puesto como el resto de la llave" };
+}
+
 /** Borra formato, resultados y programación (las duplas se mantienen). */
 export async function resetFormat(categoryId: string): Promise<Result> {
   await requirePermission("tournament.edit", { categoryId });
@@ -428,7 +473,7 @@ export async function saveResult(
       const sets = Array.isArray(result.sets) ? result.sets : [];
       result = { sets: sets.map((s) => ({ a: Number(s?.a), b: Number(s?.b) })) };
       const stage = format.stages.find((s) => s.key === match.stageKey)!;
-      const check = checkMatch(result.sets, stageRules(format, stage).match);
+      const check = checkMatch(result.sets, matchRulesFor(format, stage, match));
       if (!check.ok) return fail(check.errors.join(". "));
     }
   }

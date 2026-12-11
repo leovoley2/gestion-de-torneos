@@ -34,6 +34,10 @@ export function validateFormat(
   for (const stage of format.stages) {
     const problem = matchRulesProblem(stageRules(format, stage).match);
     if (problem) return [`Tipo de partido de "${stage.name}": ${problem}`];
+    if (stage.rules?.finalsMatch) {
+      const finals = matchRulesProblem({ ...stageRules(format, stage).match, ...stage.rules.finalsMatch });
+      if (finals) return [`Tipo de partido de la final de "${stage.name}": ${finals}`];
+    }
   }
 
   const groupSize = new Map(gen.groups.map((g) => [g.key, g.slots.length]));

@@ -1,4 +1,4 @@
-import { stageRules } from "./rules";
+import { matchRulesFor } from "./rules";
 import { resolveTournament, type TournamentState } from "./resolve";
 import { seededRandom } from "./seeding";
 import type { FormatDefinition, GeneratedFormat, MatchResult, MatchRules, SetScore, TeamRef } from "./types";
@@ -39,7 +39,7 @@ export function simulateTournament(
     const ready = state.matches.filter((m) => m.status === "ready");
     if (ready.length === 0) break;
     for (const m of ready) {
-      const rules = stageRules(format, stages.get(m.stageKey)!).match;
+      const rules = matchRulesFor(format, stages.get(m.stageKey)!, m);
       results[m.key] = randomResult(rules, seedOf.get(m.teamA!)! < seedOf.get(m.teamB!)!, random);
     }
     state = resolveTournament(format, gen, teams, results);

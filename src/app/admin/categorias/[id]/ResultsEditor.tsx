@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import type { FormatDefinition, ResolvedMatch } from "@/lib/engine";
-import { describeMatchRules, stageRules, type MatchRules } from "@/lib/engine";
+import { describeMatchRules, matchRulesFor, type MatchRules } from "@/lib/engine";
 import { StatusPill } from "@/components/StageView";
 import { saveResult, saveSchedule } from "@/app/admin/actions";
 import type { ScheduleRow } from "@/lib/data";
@@ -63,7 +63,7 @@ export function ResultsEditor({
             key={`${m.key}-${JSON.stringify(m.result)}-${m.teamA}-${m.teamB}`}
             categoryId={categoryId}
             match={m}
-            rules={stageRules(format, format.stages.find((s) => s.key === m.stageKey)!).match}
+            rules={matchRulesFor(format, format.stages.find((s) => s.key === m.stageKey)!, m)}
             nameA={m.teamA ? teamNames[m.teamA] : describe[m.key]?.a}
             nameB={m.teamB ? teamNames[m.teamB] : describe[m.key]?.b}
             schedule={schedule[m.key]}

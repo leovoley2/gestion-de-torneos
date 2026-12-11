@@ -1,11 +1,11 @@
 export * from "./types";
-export { FIVB_RULES, stageRules } from "./rules";
+export { FIVB_RULES, isMedalMatch, matchRulesFor, stageRules } from "./rules";
 export { generateFormat } from "./generate";
 export { resolveTournament, type TournamentState } from "./resolve";
 export { checkMatch, validateSet } from "./score";
 export { computeStandings } from "./standings";
 export { TEMPLATES, guaranteedMatches, qualifiers, type TemplateGuide, type TemplateOptions, type TemplateInfo } from "./templates";
 export { bracketSeedOrder, distributeIntoGroups, groupName } from "./seeding";
-export { validateFormat } from "./validate";
+export { matchRulesProblem, validateFormat } from "./validate";
 export { finalStandings, tieSizes, type FinalPosition } from "./final-standings";
 export { applyMatchRules, describeMatchRules, resultConflicts, type MatchMode, type TournamentSetup } from "./changes";

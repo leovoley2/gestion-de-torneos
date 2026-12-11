@@ -48,7 +48,13 @@ export type SeedingMethod = "serpentine" | "sequential" | "random" | "manual";
 interface StageBase {
   key: string;
   name: string;
-  rules?: { match?: Partial<MatchRules>; scoring?: Partial<ScoringRules>; tiebreak?: TiebreakCriterion[] };
+  rules?: {
+    match?: Partial<MatchRules>;
+    /** Tipo de partido solo para la final y el tercer puesto (p. ej. llave a 1 set y final al mejor de 3). */
+    finalsMatch?: Partial<MatchRules>;
+    scoring?: Partial<ScoringRules>;
+    tiebreak?: TiebreakCriterion[];
+  };
 }
 
 export interface GroupStageDef extends StageBase {

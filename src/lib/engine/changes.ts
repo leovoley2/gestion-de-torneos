@@ -1,4 +1,4 @@
-import { FIVB_RULES, stageRules } from "./rules";
+import { FIVB_RULES, matchRulesFor } from "./rules";
 import { resolveTournament } from "./resolve";
 import { checkMatch } from "./score";
 import type { FormatDefinition, GeneratedFormat, MatchResult, MatchRules, TeamRef } from "./types";
@@ -48,7 +48,7 @@ export function resultConflicts(before: TournamentSetup, after: TournamentSetup,
     if (!results[key].walkoverWinner) {
       const stage = after.format.stages.find((s) => s.key === now.stageKey);
       if (stage) {
-        const rules = stageRules(after.format, stage).match;
+        const rules = matchRulesFor(after.format, stage, now);
         const check = checkMatch(results[key].sets, rules);
         if (!check.ok) {
           const sets = results[key].sets.length;

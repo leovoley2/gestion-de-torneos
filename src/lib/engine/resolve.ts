@@ -1,4 +1,4 @@
-import { stageRules } from "./rules";
+import { matchRulesFor, stageRules } from "./rules";
 import { checkMatch } from "./score";
 import { computeStandings, rankRows } from "./standings";
 import type {
@@ -131,7 +131,7 @@ export function resolveTournament(
         m.loser = aWins ? m.teamB : m.teamA;
         continue;
       }
-      const check = checkMatch(result.sets, stageRules(format, stage).match);
+      const check = checkMatch(result.sets, matchRulesFor(format, stage, m));
       if (!check.ok) {
         m.status = "ready";
         m.errors = check.errors;

@@ -1,4 +1,4 @@
-import type { FormatDefinition, Rules, StageDef } from "./types";
+import type { FormatDefinition, MatchGen, MatchRules, Rules, StageDef } from "./types";
 
 /** Reglas FIVB por defecto para vóley playa. */
 export const FIVB_RULES: Rules = {
@@ -15,4 +15,17 @@ export function stageRules(format: FormatDefinition, stage: StageDef): Rules {
     scoring: { ...base.scoring, ...stage.rules?.scoring },
     tiebreak: stage.rules?.tiebreak ?? base.tiebreak,
   };
+}
+
+/** ¿Es la final o el partido por el tercer puesto de una llave? */
+export const isMedalMatch = (m: Pick<MatchGen, "bracket" | "label">) =>
+  m.bracket === "final" ||
+  (m.bracket === "main" && m.label === "Final") ||
+  (m.bracket === "placement" && m.label === "Tercer puesto");
+
+/** Tipo de partido de un partido concreto: el de su fase, salvo que la final y el 3er puesto tengan el suyo. */
+export function matchRulesFor(format: FormatDefinition, stage: StageDef, m: Pick<MatchGen, "bracket" | "label">): MatchRules {
+  const base = stageRules(format, stage).match;
+  const finals = stage.rules?.finalsMatch;
+  return finals && isMedalMatch(m) ? { ...base, ...finals } : base;
 }
