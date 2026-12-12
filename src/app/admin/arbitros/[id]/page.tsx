@@ -6,7 +6,8 @@ import { isUuid, type Tournament } from "@/lib/data";
 import { sql } from "@/lib/db";
 import { PageTitle } from "@/components/AdminUI";
 import { NO_COURT, countByCourt, courtName, courtOrder, dayOf, findClashes, groupByDayAndCourt } from "@/lib/court-sheet";
-import { getTournamentMatches } from "@/lib/tournament-matches";
+import { getTournamentCategories, getTournamentMatches } from "@/lib/tournament-matches";
+import { AutoSchedule } from "./AutoSchedule";
 import { ProgramEditor, type EditorGroup } from "./ProgramEditor";
 
 export const metadata = { title: "Programación y árbitros · Panel" };
@@ -33,7 +34,7 @@ export default async function RefereeProgram({
   const [t] = await sql<Tournament[]>`select * from tournaments where id = ${id}`;
   if (!t) notFound();
 
-  const all = await getTournamentMatches(id);
+  const [all, categories] = await Promise.all([getTournamentMatches(id), getTournamentCategories(id)]);
   const days = [...new Set(all.map((m) => dayOf(m.scheduledAt)))].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
   // Por defecto: hoy si hay partidos hoy; si no, todos los días.
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Lima" });
@@ -83,6 +84,13 @@ export default async function RefereeProgram({
           actualiza al instante en el fixture público y en la hoja para imprimir.
         </p>
       </PageTitle>
+
+      <AutoSchedule
+        tournamentId={id}
+        categories={categories}
+        defaultCourts={knownCourts.length ? knownCourts.join(", ") : "1, 2"}
+        defaultStart={`${today}T08:00`}
+      />
 
       <form className="flex flex-wrap items-center gap-2 text-sm">
         <select name="dia" defaultValue={dia} className="input w-auto py-1.5" aria-label="Día">

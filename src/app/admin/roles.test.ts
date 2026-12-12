@@ -37,7 +37,7 @@ vi.mock("@/lib/db", () => {
   return { sql };
 });
 
-const modules = [await import("./actions"), await import("./registration-actions"), await import("./team-actions"), await import("./ranking-actions"), await import("./format-preset-actions")];
+const modules = [await import("./actions"), await import("./registration-actions"), await import("./team-actions"), await import("./ranking-actions"), await import("./format-preset-actions"), await import("./schedule-actions")];
 const actions = modules.flatMap((m) => Object.entries(m).filter(([, v]) => typeof v === "function")) as [
   string,
   (...a: unknown[]) => Promise<unknown>,
@@ -65,14 +65,14 @@ describe("roles limitados", () => {
     sessionCookie = await new SignJWT({ typ: "admin" }).setProtectedHeader({ alg: "HS256" }).setSubject(ID).setExpirationTime("1h").sign(new TextEncoder().encode(process.env.AUTH_SECRET));
     const allowed: string[] = [];
     for (const [name, fn] of actions) if ((await outcome(fn)) === "permitida") allowed.push(name);
-    expect(allowed.sort()).toEqual(["saveResult", "saveSchedule"]);
+    expect(allowed.sort()).toEqual(["applyAutoSchedule", "previewAutoSchedule", "saveResult", "saveSchedule"]);
   });
 
   it("Jefe de árbitros: solo cancha y horario", async () => {
     grants = [{ role: "referees", tournament_id: T1 }];
     const allowed: string[] = [];
     for (const [name, fn] of actions) if ((await outcome(fn)) === "permitida") allowed.push(name);
-    expect(allowed.sort()).toEqual(["saveSchedule"]);
+    expect(allowed.sort()).toEqual(["applyAutoSchedule", "previewAutoSchedule", "saveSchedule"]);
   });
 
   it("Organizador de OTRO torneo: no puede tocar este", async () => {

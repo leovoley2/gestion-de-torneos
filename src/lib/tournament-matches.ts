@@ -50,3 +50,17 @@ export async function getTournamentMatches(tournamentId: string): Promise<Progra
   }
   return all;
 }
+
+/** Categorías con formato del torneo y cuántos partidos les quedan por jugar (sin contar cancelados). */
+export async function getTournamentCategories(tournamentId: string): Promise<{ id: string; name: string; pending: number }[]> {
+  const cats = await sql<{ id: string }[]>`
+    select id from categories where tournament_id = ${tournamentId} and generated is not null order by created_at`;
+  const out: { id: string; name: string; pending: number }[] = [];
+  for (const { id } of cats) {
+    const view = await getCategoryView(id, { includeDrafts: true });
+    if (!view?.state) continue;
+    const pending = view.state.matches.filter((m) => (m.status === "ready" || m.status === "undefined") && !m.conditional).length;
+    out.push({ id, name: view.category.name, pending });
+  }
+  return out;
+}
