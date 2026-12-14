@@ -103,12 +103,25 @@
 .lp-tag { display: inline-block; font: 600 13px/1 var(--font-barlow), sans-serif; padding: 5px 9px; border-radius: 6px; background: var(--seaT); color: var(--sea2); white-space: nowrap; }
 .lp-tag.a { background: var(--acadT); color: var(--acad); }
 .lp-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-.lp-past { margin-top: 24px; }
+.lp-past { margin-top: 36px; }
+.lp .lp-past-h { font-size: 28px; font-weight: 700; margin: 0 0 14px; }
+.lp-pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; list-style: none; margin: 0 0 10px; padding: 0; }
+.lp-pc { display: flex; gap: 18px; align-items: flex-start; background: var(--seaT); border-color: transparent; }
+.lp-pc.acad { background: var(--acadT); }
+.lp-pc-img { flex: none; width: 96px; height: 96px; border-radius: 50%; overflow: hidden; background: #fff; border: 4px solid var(--sea); display: grid; place-items: center; }
+.lp-pc.acad .lp-pc-img { border-color: var(--acad); }
+.lp-pc-img img { width: 100%; height: 100%; object-fit: cover; }
+.lp-pc-img svg { width: 60px; height: 60px; }
+.lp-pc-body { min-width: 0; display: grid; gap: 10px; justify-items: start; }
+.lp-pc h4 { font: 700 26px/1.1 var(--display); margin: 0; overflow-wrap: anywhere; }
+.lp-pc .lp-badge { background: #fff; }
+.lp-pc-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; }
+@media (max-width: 430px) { .lp-pc { gap: 14px; padding: 16px; } .lp-pc-img { width: 68px; height: 68px; border-width: 3px; } .lp-pc-img svg { width: 42px; height: 42px; } }
 .lp-past summary { cursor: pointer; font-weight: 700; color: var(--sea2); min-height: 44px; display: flex; align-items: center; }
-.lp-past ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 0; }
-.lp-past li a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); text-decoration: none; }
-.lp-past li a:hover { color: var(--sea2); }
-.lp-past small { color: var(--mute); white-space: nowrap; }
+.lp-past-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 0; }
+.lp-past-list li a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.lp-past-list li a:hover { color: var(--sea2); }
+.lp-past-list small { color: var(--mute); white-space: nowrap; }
 
 /* línea de etapas */
 .lp-sand { background: var(--sand); }

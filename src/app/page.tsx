@@ -5,7 +5,7 @@ import { getLandingRankings, getLandingTournaments } from "@/lib/landing";
 import { getPublishedNews } from "@/lib/news";
 import { getPublicSponsors, getSponsorWhatsapp } from "@/lib/sponsors";
 import { formatNewsDate, newsImageUrl } from "@/lib/news-form";
-import { CalendarIcon, HeroScene, NewsPlaceholder, PinIcon, StatusBadge } from "./_landing/bits";
+import { Ball, CalendarIcon, HeroScene, NewsPlaceholder, PinIcon, StatusBadge } from "./_landing/bits";
 import { MonthCalendar } from "./_landing/MonthCalendar";
 import { RankingBox } from "./_landing/RankingBox";
 import { Sponsors } from "./_landing/Sponsors";
@@ -128,19 +128,68 @@ export default async function Home() {
               <p className="lp-empty">No hay torneos en curso ni próximos. Vuelve pronto: aquí aparecerán la programación y los resultados.</p>
             )}
             {past.length > 0 && (
-              <details className="lp-past">
-                <summary>Torneos finalizados ({past.length})</summary>
-                <ul>
-                  {past.map((t) => (
-                    <li key={t.id}>
-                      <Link href={`/torneos/${t.id}`}>
-                        <span>{t.name}</span>
-                        <small>{[t.city, formatRange(t.start, t.end)].filter(Boolean).join(" · ")}</small>
-                      </Link>
-                    </li>
-                  ))}
+              <div className="lp-past">
+                <h3 className="lp-past-h">Torneos finalizados</h3>
+                <ul className="lp-pgrid">
+                  {past.slice(0, 2).map((t) => {
+                    const when = formatRange(t.start, t.end);
+                    return (
+                      <li key={t.id}>
+                        <article className={`lp-tc lp-pc ${t.kind === "academia" ? "acad" : ""}`}>
+                          <span className="lp-pc-img">
+                            {t.imageUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={t.imageUrl} alt="" loading="lazy" />
+                            ) : (
+                              <Ball academy={t.kind === "academia"} />
+                            )}
+                          </span>
+                          <div className="lp-pc-body">
+                            <StatusBadge t={t} />
+                            <h4>
+                              <Link className="stretch" href={`/torneos/${t.id}`}>
+                                {t.name}
+                              </Link>
+                            </h4>
+                            <div className="lp-meta">
+                              {t.city && (
+                                <span>
+                                  <PinIcon />
+                                  {t.city}
+                                </span>
+                              )}
+                              {when && (
+                                <span>
+                                  <CalendarIcon />
+                                  {when}
+                                </span>
+                              )}
+                            </div>
+                            <span className="lp-pc-cta">
+                              Ver resultados <span aria-hidden="true">→</span>
+                            </span>
+                          </div>
+                        </article>
+                      </li>
+                    );
+                  })}
                 </ul>
-              </details>
+                {past.length > 2 && (
+                  <details>
+                    <summary>Ver torneos anteriores ({past.length - 2})</summary>
+                    <ul className="lp-past-list">
+                      {past.slice(2).map((t) => (
+                        <li key={t.id}>
+                          <Link href={`/torneos/${t.id}`}>
+                            <span>{t.name}</span>
+                            <small>{[t.city, formatRange(t.start, t.end)].filter(Boolean).join(" · ")}</small>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
             )}
           </div>
         </section>
