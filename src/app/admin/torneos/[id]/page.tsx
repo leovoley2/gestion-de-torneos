@@ -64,6 +64,11 @@ export default async function AdminTournament({
                 Excel de inscritos
               </a>
             )}
+            {(canEdit || can(admin.grants, "results.edit", id) || can(admin.grants, "registrations.review", id)) && (
+              <Link href={`/admin/torneos/${t.id}/reporte`} className="btn">
+                Reporte PDF
+              </Link>
+            )}
             {t.published && (
               <Link href={`/torneos/${t.id}`} className="btn" target="_blank">
                 Ver público ↗
