@@ -20,7 +20,16 @@ const EXPECTED = [
   /^NEXT_(REDIRECT|NOT_FOUND|HTTP_ERROR_FALLBACK)/,
 ];
 
-export const isExpectedError = (message: string) => EXPECTED.some((re) => re.test(message));
+/**
+ * La portada no tiene formularios: un envío a una acción inexistente ahí es un robot, no un usuario.
+ * En las demás rutas sí se avisa (puede ser alguien con una pestaña de una versión anterior).
+ * Next informa la portada como "/page"; si la portada llega a tener formularios, quitar esta regla.
+ */
+const isHomeBotPost = (message: string, route?: string) =>
+  (route === "/page" || route === "/") && /^Failed to find Server Action\b/.test(message);
+
+export const isExpectedError = (message: string, route?: string) =>
+  EXPECTED.some((re) => re.test(message)) || isHomeBotPost(message, route);
 
 /** Misma falla en la misma ruta = mismo grupo (los números e ids del mensaje no cuentan). */
 export function errorSignature(message: string, route: string): string {
@@ -43,7 +52,7 @@ export interface ErrorInput {
 /** Registra el error y, si corresponde, avisa por correo. Nunca lanza: no debe empeorar la falla. */
 export async function reportServerError(e: ErrorInput): Promise<void> {
   try {
-    if (isExpectedError(e.message)) return;
+    if (isExpectedError(e.message, e.route)) return;
     const signature = errorSignature(e.message, e.route);
     const [row] = await sql<{ count: number; notify: boolean }[]>`
       insert into error_events (signature, message, route, digest)
